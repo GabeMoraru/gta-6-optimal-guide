@@ -14,6 +14,7 @@
   import {STEPS, STORY_STEPS, TROPHIES, shortTitle} from '../../model/guide.ts';
   import {countDone} from '../../model/story.ts';
   import Icon from '../parts/Icon.svelte';
+  import {glideOnReflow} from '../parts/glideOnReflow.ts';
   import BackupGroup from '../parts/sheets/BackupGroup.svelte';
   import Switch from '../parts/sheets/Switch.svelte';
   import {openHomeScreenGuide, openStoryPicker} from './index.ts';
@@ -23,7 +24,7 @@
   const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
 </script>
 
-<div class="settings">
+<div class="settings" {@attach glideOnReflow}>
   <p class="groupLabel">Progress</p>
   <ul class="group">
     <li>

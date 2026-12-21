@@ -12,6 +12,9 @@ export interface AppConfig {
   description: string;
   /** lowercase letters, digits and dashes: the GitHub repository, the Pages path (/<slug>/), storage keys, caches */
   slug: string;
+  /** the slug before a rename, if any: its device saves move to the new keys at startup and its account documents
+      are read under the new keys (src/kit/storage.ts) */
+  formerSlug?: string;
   /** the screen behind everything from the first paint: the launch screen, the manifest, the html background. The
       status bar draws white text over it (black-translucent), so keep it dark. */
   backgroundColor: string;
@@ -26,7 +29,8 @@ const config: AppConfig = {
   name: 'Leonida Route',
   shortName: 'Leonida',
   description: 'The optimal, spoiler-safe GTA 6 route: every mission, missable and collectible, in play order.',
-  slug: 'gta-6-optimal-guide',
+  slug: 'leonida-route',
+  formerSlug: 'gta-6-optimal-guide',
   backgroundColor: '#0a1214',
   accentColor: '#ffd23f',
   firebase: {

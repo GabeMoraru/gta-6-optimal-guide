@@ -8,7 +8,7 @@ import appConfig from '../../../app.config.ts';
 import {errorCode, reportUnlessConnectionError} from '../errors.ts';
 import {onPersistedChange, persistedDocuments} from '../persisted.svelte.ts';
 import {isHomeScreenApp} from '../platform.ts';
-import {forgetEverythingSaved, loadSaved, save, storageKey} from '../storage.ts';
+import {forgetEverythingSaved, keyUnderCurrentSlug, loadSaved, save, storageKey} from '../storage.ts';
 import {toast} from '../toasts.svelte.ts';
 import {addReloadGuard} from '../update.ts';
 import type {AuthUser, SyncBackend} from './backend.ts';
@@ -121,7 +121,8 @@ function connect(sync: SyncBackend, user: AuthUser) {
         const data = synced.data() as {updatedAt?: unknown; j?: unknown};
         if (typeof data.updatedAt !== 'number' || typeof data.j !== 'string') continue;
         accountUpdatedAt.set(synced.id, Math.max(data.updatedAt, accountUpdatedAt.get(synced.id) ?? 0));
-        persistedDocuments.get(synced.id)?.applyIfNewer(data.updatedAt, JSON.parse(data.j));
+        // a document saved before a slug rename applies to its key under the current slug (then sent under that key)
+        persistedDocuments.get(keyUnderCurrentSlug(synced.id))?.applyIfNewer(data.updatedAt, JSON.parse(data.j));
       }
       // once the server's copy is known (not just this device's cache), send what is newer here
       if (!heardFromServer && !snapshot.metadata.fromCache) {

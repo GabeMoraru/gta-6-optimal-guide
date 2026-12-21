@@ -49,7 +49,8 @@ Mac folder guide one level up (../index.html and its data scripts), which stays 
   signs in, and `test/build.js` (the production bundle) gives its pages the stand-in (with a real config, sign-in's
   iframe held the page's load event and `page.goto` timed out); `app.js`
   `waitForStillness` also waits for a lazy sheet to load (before its entrance starts nothing runs, and mobile.js
-  measured a sheet still below the screen).
+  measured a sheet still below the screen); `storage.ts`, `update.ts` and `cloud.svelte.ts` carry device saves, the
+  offline cache and account documents over a slug rename (`app.config.ts` `formerSlug`, `test/formerSlug.js`).
 - Motion helpers of this app: `glideOnReflow.ts` (blocks pushed by a resize slide instead of jumping), `unfold.ts`,
   `openStepFromTitle` in `transitionNames.ts` (a title gets its morph name only when tapped, and only where
   `view-transition-class` clips the morph: StepScreen.svelte's `step-title` class; its rise or drop lands by half-way

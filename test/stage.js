@@ -1,4 +1,4 @@
-// Run with Playwright. Scenes on a Stage (kit/stage/Stage.svelte): the 3D orb starts and draws; its frames stop while
+// Run with Playwright. Scenes on a Stage (kit/stage/Stage.svelte): the chapter-complete ticket rain starts and draws; its frames stop while
 // the page is hidden and come back after; under reduced motion it draws only when asked (no endless loop); leaving its
 // screen and coming back many times leaks no WebGL contexts; and with no WebGL the stage shows its fallback.
 import assert from 'node:assert/strict';
@@ -12,10 +12,11 @@ try {
   const warnings = [];
   page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
   await open(page);
+  await page.evaluate(showScene, 'chapterDone');
   await page.waitForSelector('canvas[data-ready]');
   const startFrames = await framesOf(page);
   await page.waitForTimeout(400);
-  assert.ok((await framesOf(page)) > startFrames, 'the orb animates');
+  assert.ok((await framesOf(page)) > startFrames, 'the ticket rain animates');
 
   // hidden (another app in front): no frames
   await page.evaluate(() => {
@@ -43,10 +44,11 @@ try {
   assert.ok((await framesOf(page)) > coveredFrames, 'frames come back when the sheet closes');
   console.log('Passed stage: animates, sleeps while hidden or under a sheet');
 
-  // in and out of the playground: each scene is disposed with its screen
+  // in and out of the celebration: each scene is disposed with its screen
   // Chromium keeps 16 live contexts: a leak past that warns "too many active WebGL contexts"
   for (let round = 0; round < 20; round++) {
-    await page.evaluate(showScene, round % 2 ? 'home' : 'playground');
+    await page.evaluate(showScene, round % 2 ? 'route' : 'chapterDone');
+    if (round % 2) continue;
     await page.waitForSelector('canvas[data-ready]');
   }
   assert.deepEqual(
@@ -57,9 +59,10 @@ try {
   assert.deepEqual(page.errors, []);
   console.log('Passed stage: scenes dispose with their screens');
 
-  // reduced motion: the orb draws, then sleeps until touched
+  // reduced motion: the rain draws, then sleeps until touched
   const still = await newPhonePage(browser, {reducedMotion: 'reduce'});
   await open(still);
+  await still.evaluate(showScene, 'chapterDone');
   await still.waitForSelector('canvas[data-ready]');
   await still.waitForTimeout(300);
   const stillFrames = await framesOf(still);
@@ -71,7 +74,7 @@ try {
   await still.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, {steps: 4});
   await still.mouse.up();
   await still.waitForTimeout(100);
-  assert.ok((await framesOf(still)) > stillFrames, 'reduced motion: a drag still turns it');
+  assert.ok((await framesOf(still)) > stillFrames, 'reduced motion: a drag still blows a gust through it');
   console.log('Passed stage: reduced motion draws on demand');
 
   // no WebGL: the fallback shows, no page error
@@ -83,6 +86,7 @@ try {
     };
   });
   await open(noWebgl);
+  await noWebgl.evaluate(showScene, 'chapterDone');
   await noWebgl.waitForSelector('.stageFallback', {timeout: 5000});
   assert.deepEqual(noWebgl.errors, []);
   console.log('Passed stage: no WebGL shows the fallback');

@@ -7,7 +7,7 @@
 {#key toasts.current?.id}
   {#if toasts.current}
     {@const shown = toasts.current}
-    <div class="toast" role="status" in:rise={{y: 40}} out:rise={{y: 40, duration: 220}}>
+    <div class="toast" role="status" in:rise|global={{y: 40}} out:rise|global={{y: 40, duration: 220}}>
       <span class="message">{shown.message}</span>
       {#if shown.actionLabel}
         <button

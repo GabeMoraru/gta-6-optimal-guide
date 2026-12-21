@@ -1,5 +1,5 @@
 // The production bundle as GitHub Pages serves it (under /<slug>/, pages cached max-age=600): it boots without errors;
-// its service worker (public/sw.js) precaches every built file, so a lazy part never opened online (the 3D Playground)
+// its service worker (public/sw.js) precaches every built file, so a lazy part never opened online (the collectibles)
 // still opens offline; a slow network launches from the cache; pruning drops only older builds' files; and a new
 // deploy reaches the app (src/kit/update.ts): on return from the background, never under a tap since the return or an
 // open sheet, and a relaunch gets past the HTTP cache.
@@ -39,8 +39,9 @@ const precacheFilesOf = (dir) => {
 };
 const precacheFiles = precacheFilesOf(currentDir);
 assert.ok(
-  precacheFiles.some((file) => /^assets\/orb-.+\.js$/.test(file)),
-  `the lazy 3D scene is precached: ${precacheFiles}`,
+  precacheFiles.some((file) => /^assets\/ticketRain-.+\.js$/.test(file)) &&
+    precacheFiles.some((file) => /^assets\/collectibles-.+\.js$/.test(file)),
+  `the lazy 3D scene and the collectibles are precached: ${precacheFiles}`,
 );
 for (const file of precacheFiles) assert.ok(existsSync(join(currentDir, file)), `precached ${file} exists`);
 
@@ -83,7 +84,7 @@ const cachedPaths = (page) =>
     async (cacheName) => (await (await caches.open(cacheName)).keys()).map((r) => new URL(r.url).pathname),
     appConfig.slug,
   );
-const HOME = '[data-screen=home]';
+const HOME = '[data-screen=route]';
 /** waits (polling: page.waitForFunction would take an async check's promise as truthy) until `check` holds */
 async function eventually(check, what, timeoutMs = 15000) {
   for (const giveUpAt = Date.now() + timeoutMs; ; await new Promise((resolve) => setTimeout(resolve, 100))) {
@@ -114,16 +115,17 @@ try {
   }, 'every built file is precached in 15 s');
   console.log('Passed service worker precaches the build');
 
-  // offline: the app launches from the cache, and the 3D Playground, never opened online, opens and draws
+  // offline: the app launches from the cache, and the Checklists (a lazy chunk of collectibles), never opened online,
+  // load and list their sets
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForSelector(HOME, {timeout: 15000});
-  await page.click('#openPlayground');
-  await page.waitForSelector('[data-screen=playground] canvas[data-ready]', {timeout: 15000});
-  await page.click('#back');
+  await page.click('#tab-lists');
+  await page.waitForSelector('[data-screen=lists] [data-row^="set-"]', {timeout: 15000});
+  await page.click('#tab-route');
   await page.waitForSelector(HOME, {timeout: 15000});
   assert.deepEqual(errors, []);
-  console.log('Passed offline launch opens the lazy 3D Playground');
+  console.log('Passed offline launch opens the lazy collectibles');
 
   // a weak signal: the page answers late, so the launch shows the cached copy
   await page.context().setOffline(false);
@@ -192,10 +194,10 @@ try {
   await stays('no new deploy: no reload');
   // the first return after a deploy: the worker still holds the old page, so the check must reach the network
   // ...from a screen deep in the app: the reload lands back on it
-  await page.click('#openPlayground');
-  await page.waitForSelector('[data-screen=playground]');
+  await page.click('[data-chapter="3"]');
+  await page.waitForSelector('[data-screen=chapter]');
   servedDir = nextDir;
-  await reloadsOnto(true, '[data-screen=playground]');
+  await reloadsOnto(true, '[data-screen=chapter]');
   await page.click('#back');
   await page.waitForSelector(HOME);
   console.log('Passed a return after a deploy reloads onto it, on the same screen');

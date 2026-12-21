@@ -1,40 +1,289 @@
-# Design
+---
+name: Leonida Route
+description: The spoiler-safe GTA 6 route as a scratch-off ticket book printed on night stock.
+colors:
+  stock: '#0a1214'
+  stock-surface: '#101b1e'
+  stock-raised: '#172528'
+  stock-pressed: '#1f3135'
+  print-text: '#eef4ee'
+  print-muted: '#9db1ab'
+  print-faint: '#64786f'
+  sun-yellow: '#ffd23f'
+  on-sun-yellow: '#1d1600'
+  flamingo-coral: '#ff6b5e'
+  lime: '#a6e34b'
+  on-lime: '#142000'
+  jason-orange: '#ff9a3c'
+  lucia-cyan: '#4fd3e8'
+  secret-violet: '#c39bff'
+  money-mint: '#7be0a0'
+  chapter-teal: '#19b394'
+  chapter-sky: '#3fa7ff'
+  chapter-pink: '#ff4fa3'
+  chapter-orange: '#ff8f2e'
+  chapter-violet: '#9b6bff'
+  chapter-extra-gold: '#d9c27a'
+  foil-light: '#eef2f3'
+  foil-mid: '#b9c3c6'
+  foil-shadow: '#7d888c'
+typography:
+  large-title:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 42px
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: 0.01em
+  ticket:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 40px
+    fontWeight: 900
+    lineHeight: 0.94
+    letterSpacing: 0.01em
+  title:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 26px
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: 0.01em
+  serial:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 15px
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: 0.02em
+    fontFeature: tnum
+  headline:
+    fontFamily: '-apple-system, system-ui, sans-serif'
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: '-apple-system, system-ui, sans-serif'
+    fontSize: 17px
+    fontWeight: 400
+    lineHeight: 1.42
+  callout:
+    fontFamily: '-apple-system, system-ui, sans-serif'
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.38
+  footnote:
+    fontFamily: '-apple-system, system-ui, sans-serif'
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.35
+  caption:
+    fontFamily: '-apple-system, system-ui, sans-serif'
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.3
+rounded:
+  small: 8px
+  medium: 12px
+  large: 18px
+  sheet: 28px
+spacing:
+  space-1: 4px
+  space-2: 8px
+  space-3: 12px
+  space-4: 16px
+  space-5: 20px
+  space-6: 24px
+  space-8: 32px
+components:
+  button:
+    backgroundColor: '{colors.stock-raised}'
+    textColor: '{colors.print-text}'
+    typography: '{typography.headline}'
+    rounded: '{rounded.medium}'
+    padding: 0 20px
+    height: 50px
+  button-pressed:
+    backgroundColor: '{colors.stock-pressed}'
+  button-primary:
+    backgroundColor: '{colors.sun-yellow}'
+    textColor: '{colors.on-sun-yellow}'
+    typography: '{typography.headline}'
+    rounded: '{rounded.medium}'
+    height: 50px
+  ticket:
+    backgroundColor: '{colors.stock-surface}'
+    rounded: '{rounded.large}'
+  tag:
+    textColor: '{colors.print-muted}'
+    typography: '{typography.caption}'
+    rounded: 5px
+    padding: 0 7px
+    height: 20px
+  tag-missable:
+    textColor: '{colors.flamingo-coral}'
+  tag-done:
+    textColor: '{colors.lime}'
+  field:
+    backgroundColor: '{colors.stock-raised}'
+    textColor: '{colors.print-text}'
+    rounded: '{rounded.medium}'
+    padding: 12px 16px
+    height: 52px
+---
 
-A starting point, not a style: an app made from the base replaces this file with its own design system (the impeccable
-plugin's document command can record it from the finished screens). The look lives in `src/styles/theme.css` as tokens; components read tokens only (`test/conventions.js`). This file says
-what each is for. A new app replaces the palette and type with its own and keeps the roles.
+# Design System: Leonida Route
 
-## Starter look: ink night
+The look lives in `src/styles/theme.css` as tokens; components read tokens only (`test/conventions.js` fails a raw curve
+outside it). Shared component looks are in `src/styles/components.css`; one-off styles stay in their component. This
+file says what each token is for. `app.config.ts` repeats the stock and the accent (`backgroundColor`, `accentColor`)
+for the launch screen and first paint: keep them in step.
 
-A dark, quiet base so each app's own color and 3D work carry the personality.
+## Overview
 
-- Background `--color-background` (`#0d0f14`, also `backgroundColor` in `app.config.ts`): the page, the launch screen.
-  Always dark: the status bar's text is white.
-- Surfaces: `--color-surface` (cards, sheets), `--color-surface-raised` (buttons, fields), `--color-surface-pressed`
-  (the `:active` state). Lines: `--color-line`, hairline 0.5–1 px.
-- Text: `--color-text`, `--color-text-muted` (secondary), `--color-text-faint` (placeholders, hints).
-- Accent `--color-accent` (also `accentColor`): the one main action per view, focus rings, the 3D orb. Warm
-  `--color-warm`: favorites and highlights. `--color-danger`, `--color-success`: meaning only.
+**Creative North Star: "The Scratch-off Ticket Book"**
 
-## Type
+The route is a book of Florida Lottery scratchers printed on night stock. Each mission is a play spot on a ticket; what
+the game has not shown yet stays under silver foil a thumb rubs away (`Foil.svelte`, `foilScratch.ts`). The stock is an
+inked teal-black paper in three layers; saturated process inks print on it, and every ink has one job. Security print
+(guilloche) and perforation rows are the ticket's own furniture, used where a real ticket has them.
 
-SF Pro (system) for text, SF Pro Rounded (`ui-rounded`) for display: no font download, native feel. Scale:
-`--font-large-title` 34, `--font-title` 22, `--font-headline` 17 semibold, `--font-body` 17, `--font-callout` 15,
-`--font-caption` 12. Fields stay at 16 px or more (iOS zooms into smaller ones).
+Color commits at region scale: a chapter owns one flat ink across its stub and its ticket band (`chapterInk`), rather
+than scattering accents. Only the current step carries full ink; everything else rests in muted print. Rows are fixed
+furniture: the same columns in the same place, only the contents change.
 
-## Shape and space
+**Key Characteristics:**
 
-Radii `--radius-small` 10, `--radius-medium` 16 (rows, buttons), `--radius-large` 24 (cards), `--radius-sheet` 28.
-A 4 px spacing grid (`--space-1` … `--space-8`); `--page-gutter` 20. Tap targets ≥ 44 px (`--tap-min`).
+- Dark teal-black stock, always dark (white status-bar text).
+- One job per ink: yellow now, coral missable, lime done, orange Jason, cyan Lucia.
+- Condensed upper-case display type for ticket titles and serial numerals; system SF for reading.
+- Guilloche bands, perforation rows and a rubber stamp as the world's own devices.
+- Silver foil only where something is hidden.
 
-## Motion
+## Colors
 
-`--ease-out` settles in (most things), `--ease-in` exits, `--ease-spring` pops and snap-backs, `--ease-sheet` and
-`--ease-screen` the iOS sheet and push curves. Durations `--duration-fast` 150 ms (also the longest fade reduced motion allows) (presses, color), `--duration-base`
-280 ms, `--duration-slow` 460 ms (sheets), `--duration-screen` 420 ms (push and pop).
+Process inks on night stock: a quiet three-layer ground so a few saturated inks can each mean one thing.
+
+### Primary
+
+- **Sun Yellow** (#ffd23f, `--color-accent`): the current step and the one main action per view (Mark done), the tab
+  bar's ink bar, focus rings, link buttons, selection. Text on it is `--color-on-accent` (#1d1600). Pressed:
+  `--color-accent-strong` (80% yellow, 20% black).
+
+### Secondary
+
+- **Flamingo Coral** (#ff6b5e, `--color-missable`, also `--color-danger`): missable, the point of no return,
+  destructive actions. The missables strip on Route is a full coral field.
+- **Lime** (#a6e34b, `--color-success`): done, found, earned; the check box fill, the DONE and COMPLETE stamps, the
+  default meter ink. Text on it is `--color-on-success`.
+
+### Tertiary
+
+- **Who plays it:** Jason Orange (#ff9a3c, `--color-jason`, also `--color-warm`), Lucia Cyan (#4fd3e8,
+  `--color-lucia`); both split half and half.
+- **Kinds of step:** Secret Violet (#c39bff, `--color-secret`), Money Mint (#7be0a0, `--color-money`).
+- **Chapter fields** (`--ink-chapter-0` to `--ink-chapter-5`, `--ink-chapter-extra`): Prologue and Chapter 1 teal
+  (#19b394), 2 sky (#3fa7ff), 3 pink (#ff4fa3), 4 orange (#ff8f2e), 5 violet (#9b6bff); post-game and any-time steps
+  gold (#d9c27a). Used at region scale only, through a component's `--ink`.
+- **Silver Foil** (`--foil-light`, `--foil-mid`, `--foil-shadow`): the scratch layer, painted with a pressed grain.
+
+### Neutral
+
+- **Stock** (#0a1214, `--color-background`): the page and launch screen.
+- **Surface** (#101b1e, `--color-surface`): tickets, grouped lists, cards. **Raised** (#172528,
+  `--color-surface-raised`): buttons, fields, segmented controls. **Pressed** (#1f3135, `--color-surface-pressed`): the
+  `:active` state.
+- **Print** text: `--color-text` (#eef4ee), `--color-text-muted` (#9db1ab, secondary and resting rows),
+  `--color-text-faint` (#64786f, placeholders and bullets).
+- **Lines:** `--color-line` (pale mint at 10%) hairlines between rows; `--color-line-strong` (20%) tag and check
+  outlines. `--color-scrim` dims behind sheets.
+
+### Named Rules
+
+**The One Job Rule.** Each process ink means one thing; a color used for decoration where it does not carry its meaning
+is wrong.
+
+**The Full Ink Rule.** Only the current step and the one main action print in full ink; other rows stay in muted print.
+
+**The Foil Rule.** Silver foil appears only over something hidden; never as a decorative metallic.
+
+## Typography
+
+**Display Font:** Big Shoulders Display (self-hosted, variable 100 to 900), falling back to Arial Narrow: the condensed
+poster face of a scratcher's game name. Always upper case in titles.
+
+**Body Font:** SF Pro (`-apple-system`, `system-ui`): native, no download, for everything read rather than glanced at.
+
+### Hierarchy
+
+- **Large Title** (900, 42px, 1, `--font-large-title`): a tab's title, mixed case ("Leonida Route").
+- **Ticket** (900, 40px, 0.94, `--font-ticket`): the Up next mission title, upper case, balanced; the step screen sets
+  it at 38px.
+- **Title** (800, 26px, 1.02, `--font-title`): chapter stub names (22px there), upper case.
+- **Serial** (800, 15px, 1, `--font-serial`, tabular numerals, tracked 0.02em): counts, step numbers ("No. 064/220"),
+  money. Class `.serial`.
+- **Headline** (600, 17px, `--font-headline`): button labels, row titles.
+- **Body / Callout / Footnote** (400; 17, 15, 13px): reading text; guide bullets are callout.
+- **Caption** (600, 12px, `--font-caption`): tags; section labels upper case, tracked `--tracking-caps` (0.08em).
+
+Fields stay at 16px or more (iOS zooms into smaller ones).
+
+## Layout
+
+iPhone only, one column. `--page-gutter` 16px; a 4px spacing grid (`--space-1` to `--space-8`). Tap targets are at
+least 44px (`--tap-min`); buttons 50px, list rows and fields 52px. A frosted bottom tab bar (`--tab-bar-height` 56px:
+Route, Map, Checklists, Story); every screen's foot clears it (`--bottom-clear`). Sections open with a `.sectionLabel`
+(24px above, 8px below), the iOS grouped-list header in print ink.
+
+## Elevation & Depth
+
+Mostly flat tonal layering on the three stock layers. Two shadows, each with a faint top highlight:
+
+- `--shadow-raised` (inset 1px highlight at 5%, 0 12px 28px -14px black at 80%): tickets, the checked segment.
+- `--shadow-floating` (inset highlight at 8%, 0 18px 40px -10px black at 80%): toasts and floating cards.
+
+The tab bar is the one glass surface (stock at 78%, `blur(20px) saturate(1.4)`).
+
+## Shapes
+
+Tickets have small radii; sheets keep iOS's. `--radius-small` 8px (check boxes, segments), `--radius-medium` 12px
+(buttons, fields, grouped lists), `--radius-large` 18px (tickets), `--radius-sheet` 28px. Chips and tags 5px; numbered
+bullets 6px; plain bullets are small rotated squares. Borders are inset hairlines (`box-shadow: inset 0 0 0 1px`), not
+CSS borders. Perforation (`--perforation`, `.perforation`): a 6px row of punched dots in stock color between stubs.
 
 ## Components
 
-Buttons: `.button` (`.primary` for the one main action, `.danger`), `.barButton` (round glass, 44 px, in bars and sheet
-heads). Grouped lists: `.group`, `.groupRow`, `.groupLabel` (settings style). Fields: `.field`. Cards carry
-`--shadow-raised`; floating things (toasts) `--shadow-floating`.
+- **Buttons** (`.button`): full width, raised stock, headline type, 50px, radius medium; `:active` scales to 0.97 on
+  pressed stock; disabled at 40% opacity. `.primary` is sun yellow, one per view. `.danger` keeps raised stock with
+  coral text.
+- **Ticket** (`.ticket`): surface stock, radius large, `--shadow-raised`, clipped. Its band is `.guilloche`: two crossed
+  repeating radial line patterns in the chapter `--ink` over a 22% ink wash, holding the chapter name (display 15px,
+  upper case, tracked) and the serial step number. The Up next ticket (`UpNextTicket.svelte`) adds the mission title,
+  who chip, where line and Mark done.
+- **Stamp:** marking done slams a lime DONE stamp (display 900, 34px, double 3px lime rule, worn by a radial mask) and
+  tears the ticket off; a finished chapter is stamped COMPLETE while stubs rain down (`ticketRain.ts`).
+- **Who chip** (`.who`): 20px, radius 5px, display 800 12px upper case, stock-color text on the player's ink.
+- **Tag** (`.tag`): 20px quiet pill with an inset hairline; `.missable` coral outline, `.soon` solid coral, `.done` lime
+  outline.
+- **Check** (`.check`): 44px target, 26px box, radius 8px; checked fills lime and draws the tick on.
+- **Grouped lists** (`.group`, `.groupRow`, `.groupLabel`): iOS settings style on surface stock, hairlines between rows.
+- **Fields** (`.field`): raised stock, inset hairline; focus is a 2px yellow inset ring.
+- **Segmented** (`.segmented`): raised track, the checked segment on pressed stock with `--shadow-raised`.
+- **Bullets** (`.bullets`): diamonds for lists; `ol.bullets` prints numbers in 21px muted chips.
+- **Meter** (`.meter`): 6px bar, `--meter-ink` (lime by default).
+- **Foil:** a canvas of silver foil laid over the hidden words' line boxes; rubbing flakes it away, a tap sweeps it off,
+  revealed text sharpens from blur.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** read every color, radius, shadow and curve from `theme.css`; set a chapter's ink through `chapterInk`.
+- **Do** keep one sun-yellow action per view.
+- **Do** set ticket titles in display type, upper case, balanced; counts and step numbers in serial numerals.
+- **Do** commit chapter color at region scale (stub, band), flat.
+- **Do** keep every interactive target at 44px or more and use `:active`, never hover.
+
+### Don't:
+
+- **Don't** use foil, or a metallic gradient, over anything that is not hidden.
+- **Don't** give an ink a second job (coral for decoration, yellow for a secondary action).
+- **Don't** print resting rows in full ink; only the current step gets it.
+- **Don't** blur spoilers instead of foiling them; blur only shows while foil is clearing.
+- **Don't** set reading text in the display face.

@@ -1,0 +1,10 @@
+{
+"spoilers": {
+"*": [["\\bNicole (?:lives|dies|survives|is killed|is shot|gets shot)\\b","i"],["\\bYago\\b[^.;()]{0,40}?\\b(?:undercover|informant|is a cop|was a cop|dies|is killed|gets killed)\\b[^.;()]*","i"],["\\bundercover (?:cop|agent|officer|fed)\\b","i"],["\\b(?:he|she|they) (?:dies|die) either way\\b","i"],["\\bRaul (?:dies|is killed|gets killed|betrays|turns on)\\b[^.;()]*","i"],["\\bGiorgio(?: Gallo)?(?:'s)? (?:betrayal|betrays|double-cross\\w*|sells (?:you|them) out|set(?:s)? (?:you|them) up)\\b[^.;()]*","i"],["\\bbetray(?:s|ed|al)\\b[^.;()]*","i"],["\\bM[ée]ndez (?:dies|is killed|survives|was|is (?:a|the|an))\\b[^.;()]*","i"],["\\bFelipe (?:bailed|bails|dies|died|is dead|survives|betray\\w*)\\b[^.;()]*","i"],["\\bmutated\\b","i"],["\\bKyle(?:'s)? (?:corpse|body|mutates|dies|is dead)\\b","i"],["\\bboth die\\b","i"],["\\b(?:Jason|Lucia|Boobie|Dre'Quan|Brian|Cal|Lorena|Abe|Valentina|Omar|Francisco|Karim|Billy|Monty|Lex|Nate|Rafa|Shayna|Moses|Leroy)\\b (?:dies|is killed|gets killed|is shot dead|survives the|betrays)\\b[^.;()]*","i"],["\\bTwo Years Later\\b","i"],["\\bending:? '[^']+'","i"]],
+"sunset": [["\\bShoot Raul\\b","i"]],
+"kyle": [["\\bKyle's corpse\\b","i"]],
+"go-farm-fix": [["\\bif you spared Kyle\\b","i"]],
+"final-prep": [["'Two Years Later'","i"]],
+"vcia-takedown": [["\\b\\w+ (?:dies|is killed|gets killed)\\b[^.;()]*","i"]]
+}
+}

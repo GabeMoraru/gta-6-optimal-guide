@@ -99,3 +99,290 @@ button.groupRow:active {
 .field::placeholder {
   color: var(--color-text-faint);
 }
+
+/* ===================== Leonida Route: the ticket world ===================== */
+
+/* tabs push the scrolling content above the bar: every screen's foot clears the tab bar too */
+.screen {
+  --bottom-clear: calc(max(var(--safe-bottom), 12px) + var(--tab-bar-height));
+}
+
+/* a section heading inside a screen: small caps in print ink */
+.sectionLabel {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-2);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.sectionLabel .count {
+  margin-left: auto;
+  font: var(--font-serial);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+
+/* serial numerals: counts, step numbers, money */
+.serial {
+  font: var(--font-serial);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* a ticket: printed stock with a guilloche band; `--ink` is its chapter field */
+.ticket {
+  --ink: var(--color-accent);
+  position: relative;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  overflow: clip;
+}
+/* guilloche security print: fine interfering line rosettes, drawn as two crossed repeating gradients */
+.guilloche {
+  background:
+    repeating-radial-gradient(
+      circle at 0% 120%,
+      transparent 0 5px,
+      color-mix(in srgb, var(--ink) 55%, transparent) 5px 5.6px
+    ),
+    repeating-radial-gradient(
+      circle at 100% -20%,
+      transparent 0 7px,
+      color-mix(in srgb, var(--ink) 40%, transparent) 7px 7.6px
+    ),
+    color-mix(in srgb, var(--ink) 22%, var(--color-surface));
+}
+/* perforation: a row of punched holes between stubs */
+.perforation {
+  height: 6px;
+  margin: 0 var(--space-3);
+  background: var(--perforation);
+  opacity: 0.9;
+}
+
+/* who plays it: a small ink chip (J orange, L cyan, both, either) */
+.who {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font: 800 12px/1 var(--font-family-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-background);
+  background: var(--color-text-muted);
+}
+.who.J {
+  background: var(--color-jason);
+}
+.who.L {
+  background: var(--color-lucia);
+}
+.who.JL {
+  background: linear-gradient(90deg, var(--color-jason) 50%, var(--color-lucia) 50%);
+}
+
+/* a quiet pill for state: missable, timed, done, unverified */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font: var(--font-caption);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+.tag.missable {
+  color: var(--color-missable);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-missable) 55%, transparent);
+}
+.tag.soon {
+  color: var(--color-on-accent);
+  background: var(--color-missable);
+  box-shadow: none;
+}
+.tag.done {
+  color: var(--color-success);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 50%, transparent);
+}
+.tag svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* bullets and numbered steps */
+.bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+.bullets > li {
+  position: relative;
+  padding-left: 22px;
+  font: var(--font-callout);
+  line-height: 1.45;
+}
+.bullets > li::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-text-faint);
+  transform: rotate(45deg);
+}
+ol.bullets {
+  counter-reset: bullet;
+}
+ol.bullets > li {
+  counter-increment: bullet;
+  padding-left: 30px;
+}
+ol.bullets > li::before {
+  content: counter(bullet);
+  left: 0;
+  top: 1px;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  transform: none;
+  display: grid;
+  place-items: center;
+  font: 800 13px/1 var(--font-family-display);
+  color: var(--color-background);
+  background: var(--color-text-muted);
+}
+
+/* a round check: done / found / earned */
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.check .box {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--color-line-strong);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.check .box svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-on-success);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--duration-base) var(--ease-out);
+}
+.check[aria-pressed='true'] .box {
+  background: var(--color-success);
+  box-shadow: none;
+}
+.check[aria-pressed='true'] .box svg {
+  stroke-dashoffset: 0;
+}
+
+/* an iOS segmented control */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+}
+.segmented button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 600 14px/1 var(--font-family-text);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.segmented button[aria-checked='true'] {
+  background: var(--color-surface-pressed);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+}
+
+/* an inline text link-button: inline padding grows its tap box to 44 px without moving the lines around it */
+.linkButton {
+  display: inline;
+  min-height: var(--tap-min);
+  padding: 13px 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+/* a progress bar in ink */
+.meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  width: calc(var(--fraction, 0) * 100%);
+  border-radius: inherit;
+  background: var(--meter-ink, var(--color-success));
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* the toast rises above the tab bar (kit/ui/ToastHost.svelte sits at --bottom-clear; :not(#_) outranks its scope) */
+.toast:not(#_) {
+  bottom: calc(var(--bottom-clear) + var(--tab-bar-height) + var(--keyboard-inset, 0px) + var(--space-2));
+}
+
+/* reduced motion: whatever still transitions (colors, opacity) settles within the short fade the kit allows */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--duration-fast) !important;
+  }
+}

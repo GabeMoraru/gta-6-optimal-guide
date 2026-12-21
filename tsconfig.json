@@ -19,7 +19,8 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": false,
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "resolveJsonModule": true
   },
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "app.config.ts"]
 }

@@ -232,8 +232,10 @@ try {
   assert.match(await entryScript(page), /-next-/, 'a slow launch shows the saved page');
   await page.waitForEvent('load', {timeout: 15000});
   pageDelayMs = 0;
+  // now and then the saved page shows at once and the worker's copy is not refreshed: the first reload still shows it,
+  // and that load's own check reloads onto the deploy
+  await eventually(async () => !/-next-/.test(await entryScript(page)), 'the launch check reloads onto the deploy');
   await page.waitForSelector(HOME);
-  assert.doesNotMatch(await entryScript(page), /-next-/, 'the launch check reloads onto the deploy');
   console.log('Passed a slow launch that showed the saved page reloads onto the new deploy');
 
   // left open and untouched: a deploy still arrives (the idle check), with no return from the background

@@ -4,7 +4,7 @@ The optimal, spoiler-safe GTA 6 route on your iPhone: every story mission from t
 missables to grab before each point of no return, how to play each job, collectibles, trophies, gang robberies, money for
 the best ending, and a session planner. Progress saves on the phone (and to a Google account if sign-in is set up).
 
-Open <https://gabemoraru.github.io/gta-6-optimal-guide/> in Safari on an iPhone, then Share › Add to Home Screen.
+Open <https://leonidaroute.fyi/> in Safari on an iPhone, then Share › Add to Home Screen.
 Coming from the Mac guide? Settings › Backup › Import its progress.json.
 
 ## What's inside

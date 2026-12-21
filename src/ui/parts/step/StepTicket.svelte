@@ -1,11 +1,20 @@
 <!-- The step's ticket under its title: the chapter's ink band (chapter · group, serial number), who plays it, what kind
-     of step it is, and the two actions: Mark done (a DONE stamp lands) and, for story missions, I'm here. -->
+     of step it is, whether it is where the story stands ("You are here", or I'm here to move it), and a DONE stamp once
+     it is marked done (the screen's Done bar at the thumb marks it). -->
 <script lang="ts">
   import {chapterInk} from '../chapterInk.ts';
-  import {currentStoryStep, progressDocument, setStoryStep, toggleStepDone} from '../../../app/progress.svelte.ts';
-  import {popIn, popOut, pulse} from '../../../kit/transitions.ts';
+  import {currentStoryStep, progressDocument, setStoryStep} from '../../../app/progress.svelte.ts';
+  import {popIn, popOut} from '../../../kit/transitions.ts';
   import {reducedMotion} from '../../../kit/motion.ts';
-  import {STEP_TYPES, STEPS, WHO_LABEL, chapterOfGroup, type Step} from '../../../model/guide.ts';
+  import {
+    STEP_TYPES,
+    STEPS,
+    WHO_LABEL,
+    chapterOfGroup,
+    groupNameBeside,
+    shortTitle,
+    type Step,
+  } from '../../../model/guide.ts';
   import {isPassed} from '../../../model/story.ts';
   import Icon from '../Icon.svelte';
   import {backOut} from 'svelte/easing';
@@ -14,6 +23,8 @@
   let {step}: {step: Step} = $props();
   const chapter = $derived(chapterOfGroup(step.g));
   const ink = $derived(chapterInk(chapter.number));
+  // the group's name only where it adds to the chapter's and the mission's (a group named after either repeats it)
+  const groupName = $derived(groupNameBeside(step.group, chapter.title, shortTitle(step)));
   const doneAt = $derived(progressDocument.value.done[step.id]);
   const done = $derived(doneAt !== undefined);
   const isStory = $derived(step.type === 'story' && step.chapter != null);
@@ -38,7 +49,7 @@
 <article class="stepTicket ticket" style:--ink={ink}>
   <header class="band guilloche">
     <span class="where">
-      <span class="chapter">{chapter.title}</span><span class="groupName">{step.group.name}</span>
+      <span class="chapter">{chapter.title}</span>{#if groupName}<span class="groupName">{groupName}</span>{/if}
     </span>
     <span class="serial number">
       No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span>
@@ -48,36 +59,25 @@
   <div class="facts">
     <span class={['who', step.who]}>{WHO_LABEL[step.who]}</span>
     <span class="tag">{STEP_TYPES[step.type].label}</span>
+    {#if isStory && here}<span class="tag here" in:popIn out:popOut><Icon name="pin" />You are here</span>{/if}
     {#if passed}<span class="tag">Passed</span>{/if}
     {#if step.unv}<span class="tag">Unverified</span>{/if}
   </div>
 
-  <div class="actions">
-    <button
-      class={['button', 'markDone', done ? 'isDone' : 'primary']}
-      id="markStepDone"
-      aria-pressed={done}
-      onclick={() => toggleStepDone(step)}
-      {@attach pulse(done)}
-    >
-      <Icon name="check" />{done ? 'Done' : 'Mark done'}
-    </button>
-    {#if isStory}
-      <div class="hereSlot">
-        {#if here}
-          <span class="hereChip" in:popIn out:popOut><Icon name="pin" />You are here</span>
-        {:else}
-          <button class="button hereButton" id="setStoryStep" in:popIn out:popOut onclick={() => setStoryStep(step.id)}>
-            <Icon name="pin" />I'm here
-          </button>
-        {/if}
-      </div>
-    {/if}
-  </div>
+  <!-- a done mission is no place to move the story back to (Undo is); and Done never reflows the ticket it stamps -->
+  {#if isStory && !here && !done}
+    <div class="actions" out:popOut>
+      <button class="button hereButton" id="setStoryStep" in:popIn onclick={() => setStoryStep(step.id)}>
+        <Icon name="pin" />I'm here
+      </button>
+    </div>
+  {:else}
+    <div class="actionsGap"></div>
+  {/if}
 
   {#if done}
     <div class="stamp" in:stampDown out:popOut aria-hidden="true">
-      <span class="stampFace">
+      <span class="stampFace stampInk">
         Done{#if stampDate}<small>{stampDate}</small>{/if}
       </span>
     </div>
@@ -109,12 +109,12 @@
     white-space: nowrap;
   }
   .chapter {
-    font: 800 15px/1 var(--font-family-display);
+    font: var(--font-serial);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
   .groupName {
-    font: var(--font-caption);
+    font: var(--font-footnote);
     color: color-mix(in srgb, var(--color-text) 80%, var(--ink));
   }
   .number {
@@ -132,56 +132,28 @@
     padding: var(--space-3) var(--space-4) 0;
   }
   .actions {
-    display: flex;
-    gap: var(--space-2);
     padding: var(--space-3) var(--space-4) var(--space-4);
   }
-  .markDone {
-    flex: 1;
-    transition:
-      transform var(--duration-fast) var(--ease-out),
-      background-color var(--duration-base) var(--ease-out),
-      color var(--duration-base) var(--ease-out);
+  .actionsGap {
+    height: var(--space-4);
   }
-  .markDone.isDone {
-    background: var(--color-success);
-    color: var(--color-on-success);
-  }
-  .markDone.isDone:active {
-    background: color-mix(in srgb, var(--color-success) 80%, var(--color-background));
-  }
-  /* half the row whatever it holds: "I'm here" swapping for the wider "You are here" never resizes Mark done */
-  .hereSlot {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-  }
-  .hereSlot > :global(*) {
-    grid-area: 1 / 1;
-  }
-  .hereButton {
-    padding: 0 var(--space-4);
-  }
-  .hereChip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: var(--radius-medium);
-    font: var(--font-headline);
-    font-size: 15px;
-    color: var(--color-accent);
-    box-shadow: inset 0 0 0 2px var(--color-accent);
-  }
-  .hereChip :global(svg),
   .hereButton :global(svg) {
     width: 18px;
     height: 18px;
   }
+  /* where the story stands: a quiet tag in the facts row, in the current step's ink (never a second yellow action) */
+  .here {
+    color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+  .here :global(svg) {
+    width: 12px;
+    height: 12px;
+  }
   /* the DONE stamp: lime ink, a double rule, set at an angle over the ticket's top right */
   .stamp {
     position: absolute;
-    top: 58px;
+    top: 42px;
     right: var(--space-3);
     pointer-events: none;
   }
@@ -189,19 +161,15 @@
     display: grid;
     justify-items: center;
     padding: 4px 10px 5px;
-    border: 3px double var(--color-success);
-    border-radius: 8px;
-    font: 900 26px/0.9 var(--font-family-display);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-success);
+    font-size: var(--font-size-display-xl);
+    line-height: 0.9;
     transform: rotate(-9deg);
     opacity: 0.92;
     mix-blend-mode: screen;
   }
   .stampFace small {
     font: var(--font-serial);
-    font-size: 11px;
+    font-size: var(--font-size-display-xs);
     letter-spacing: 0.06em;
   }
 </style>

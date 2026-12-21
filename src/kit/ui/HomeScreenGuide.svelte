@@ -52,11 +52,13 @@
   /** moves the dot to the scene's target once everything in the miniature has landed: measured mid-slide (a slow
       phone, a busy page), the dot would press where the target was, not where it ends up */
   async function aim(scene: number) {
+    // a timer can fire after the guide closed: bind:this has already cleared `screen`
+    if (!screen) return;
     const sliding = screen
       .getAnimations({subtree: true})
       .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity);
     await Promise.allSettled(sliding.map((animation) => animation.finished));
-    if (step !== scene || !screen.isConnected) return;
+    if (step !== scene || !screen?.isConnected) return;
     const target = screen.querySelector<HTMLElement>(`[data-target="${scene}"]`);
     touch = target
       ? {...centerWithin(target, screen), shown: true}

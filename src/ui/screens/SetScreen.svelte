@@ -124,7 +124,7 @@
             {region.found}/{region.total}
           </span>
         </h3>
-        <div class="rows ticket">
+        <div class="ticket">
           {#each region.items as item (item.id)}
             <div class="rowWrap" in:rise>
               <CollectibleRow
@@ -175,7 +175,7 @@
     width: 51px;
     height: 31px;
     margin-left: auto;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface-pressed);
     transition: background-color var(--duration-base) var(--ease-out);
   }
@@ -205,9 +205,6 @@
   }
   .count.complete {
     color: var(--color-success);
-  }
-  .rows {
-    border-radius: var(--radius-large);
   }
   .rowWrap + .rowWrap {
     box-shadow: inset 0 0.5px 0 var(--color-line);

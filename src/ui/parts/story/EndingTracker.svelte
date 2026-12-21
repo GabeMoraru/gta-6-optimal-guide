@@ -1,5 +1,5 @@
 <!-- The best ending: what decides it (Family Savings tracked live against $2M, the rest as guidance), how each ending
-     plays out under foil, and the points of no return with what each one takes away. -->
+     plays out under foil, the points of no return with what each one takes away, and who says so (disputes too). -->
 <script lang="ts">
   import {openStep} from '../../../app/navigation.svelte.ts';
   import {currentStoryStep, progressDocument} from '../../../app/progress.svelte.ts';
@@ -18,8 +18,8 @@
   const savings = $derived(progressDocument.value.money.savings);
   const savingsReached = $derived((savings ?? 0) >= BEST_ENDING_SAVINGS);
   const SAVINGS_RULE = /family savings/i;
-  const savingsNote = ENDINGS.decidedBy.find((rule) => SAVINGS_RULE.test(rule)) ?? '';
-  const otherRules = ENDINGS.decidedBy.filter((rule) => rule !== savingsNote);
+  // the savings rule is the meter above the other rules: listing it again would repeat it
+  const otherRules = ENDINGS.decidedBy.filter((rule) => !SAVINGS_RULE.test(rule));
   // rules that name the finale's choices are story outcomes until the player reaches the last chapter
   const FINALE_CHOICE = /m[ée]ndez|end of the road|swim for it|exits? the car/i;
   const LAST_CHAPTER = 5;
@@ -30,9 +30,11 @@
 
 <h2 class="sectionLabel">Best ending needs</h2>
 <article class="ticket needs">
-  <div class={['savings', savingsReached && 'reached']}>
+  <div class="savings">
     <div class="savingsTop">
-      <span class="what">Family Savings</span>
+      <span class="what">
+        Family Savings{#if savingsReached}<span class="tick"><Icon name="check" /></span>{/if}
+      </span>
       <span class="amount serial" {@attach pulse(savings)}>
         {#if savings == null}<span class="unset">Not set</span>{:else}{formatMoneyShort(savings)}{/if}<span class="of">
           &nbsp;/&nbsp;{formatMoneyShort(BEST_ENDING_SAVINGS)}
@@ -56,7 +58,6 @@
         <button class="linkButton" onclick={onEditMoney}>Update</button>
       {/if}
     </p>
-    {#if savingsNote}<p class="source"><Rich text={savingsNote} ownerId="ending" /></p>{/if}
   </div>
   <div class="perforation" aria-hidden="true"></div>
   <ul class="bullets rules" {@attach revealList}>
@@ -72,7 +73,9 @@
 </article>
 
 <h2 class="sectionLabel">How each ending plays out</h2>
-<p class="summary">{ENDINGS.summary}</p>
+<ul class="bullets summary">
+  {#each ENDINGS.summary as line (line)}<li>{line}</li>{/each}
+</ul>
 <ul class="bullets outcomes">
   {#each toBullets(ENDINGS.spoiler).items as line, index (index)}
     <li><Foil text={line} spoilerKey="endings" /></li>
@@ -96,21 +99,37 @@
           <strong class="missionText">{point.beforeMission}</strong>
         {/if}
         {#if STATE_TAG[point.state]}
-          <span class={['tag', point.state === 'passed' ? 'done' : 'soon']}>{STATE_TAG[point.state]}</span>
+          <span class={['tag', point.state === 'passed' ? 'done' : 'urgent']}>{STATE_TAG[point.state]}</span>
         {/if}
       </span>
       {#if point.whereNote}<span class="where">{point.whereNote}</span>{/if}
-      <span class="lose"><Rich text={point.whatYouLose} ownerId="ponr" /></span>
+      {#if point.whatYouLose.length === 1}
+        <span class="lose"><Rich text={point.whatYouLose[0]} ownerId="ponr" /></span>
+      {:else}
+        <ul class="bullets lose">
+          {#each point.whatYouLose as loss (loss)}<li><Rich text={loss} ownerId="ponr" /></li>{/each}
+        </ul>
+      {/if}
     </li>
   {/each}
 </ol>
+
+<h2 class="sectionLabel">Sources</h2>
+<ul class="bullets sourceNotes">
+  {#each ENDINGS.sourceNotes as note (note)}<li>{note}</li>{/each}
+</ul>
 
 <style>
   .unset {
     color: var(--color-text-muted);
   }
-  .summary {
-    margin: 0 0 var(--space-2);
+  .summary,
+  .sourceNotes {
+    gap: var(--space-1);
+    margin: 0 0 var(--space-3);
+  }
+  .summary > li,
+  .sourceNotes > li {
     font: var(--font-footnote);
     color: var(--color-text-muted);
   }
@@ -129,32 +148,37 @@
     gap: var(--space-3);
   }
   .what {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font: var(--font-headline);
+  }
+  .tick {
+    display: grid;
+    color: var(--color-success);
+  }
+  .tick :global(svg) {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
   }
   .amount {
     display: inline-block;
-    font-size: 24px;
+    font-size: var(--font-size-display-l);
     color: var(--color-money);
   }
   .of {
-    font-size: 15px;
+    font-size: var(--font-size-display-s);
     color: var(--color-text-faint);
   }
-  .reached .what::after {
-    content: ' ✓';
-    color: var(--color-success);
-  }
-  .note,
-  .source {
+  .note {
     margin: 0;
     font: var(--font-footnote);
     color: var(--color-text-muted);
   }
-  .source {
-    color: var(--color-text-faint);
-  }
+  /* keeps its 44px target without the padding opening up the line */
   .note .linkButton {
-    min-height: 0;
+    margin: -13px 0;
     font-weight: 600;
   }
   .perforation {
@@ -213,8 +237,13 @@
     font: var(--font-caption);
     color: var(--color-text-faint);
   }
-  .lose {
+  .lose,
+  .lose > li {
     font: var(--font-callout);
     color: var(--color-text-muted);
+  }
+  ul.lose {
+    gap: 2px;
+    margin-top: 2px;
   }
 </style>

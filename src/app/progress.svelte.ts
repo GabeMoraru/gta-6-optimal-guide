@@ -18,8 +18,16 @@ const touch = () => (progressDocument.value.lastActiveAt = Date.now());
 export const isStepDone = (stepId: string) => stepId in progressDocument.value.done;
 export const currentStoryStep = () => storyStepOf(progressDocument.value);
 
-/** marks a step done or not done; finishing the current story mission moves "I'm here" to the next one */
-export function setStepDone(step: Step, done: boolean, {offerUndo = true} = {}) {
+/**
+ * marks a step done or not done; finishing the current story mission moves "I'm here" to the next one. `onUndo` runs
+ * after the toast's Undo restores the marks (e.g. going back to the step the player moved on from). Returns whether the
+ * chapter's celebration took over the screen.
+ */
+export function setStepDone(
+  step: Step,
+  done: boolean,
+  {offerUndo = true, onUndo}: {offerUndo?: boolean; onUndo?: () => void} = {},
+): boolean {
   const value = progressDocument.value;
   const before = {done: value.done[step.id], storyStepId: value.storyStepId};
   if (done) {
@@ -33,7 +41,7 @@ export function setStepDone(step: Step, done: boolean, {offerUndo = true} = {}) 
   const celebrate = done && finishedChapter != null && (stepById(value.storyStepId).chapter ?? 0) > finishedChapter;
   // the celebration says what's next itself; marking it not done again is the undo
   if (celebrate) navigator.push({screen: 'chapterDone', chapter: finishedChapter});
-  if (!offerUndo || celebrate) return;
+  if (!offerUndo || celebrate) return celebrate;
   const movedOn = value.storyStepId !== before.storyStepId;
   toast(
     done ? (movedOn ? 'Story moves on: ' + shortTitle(stepById(value.storyStepId)) : 'Marked done') : 'Marked not done',
@@ -43,9 +51,11 @@ export function setStepDone(step: Step, done: boolean, {offerUndo = true} = {}) 
         if (before.done === undefined) delete value.done[step.id];
         else value.done[step.id] = before.done;
         value.storyStepId = before.storyStepId;
+        onUndo?.();
       },
     },
   );
+  return false;
 }
 export const toggleStepDone = (step: Step) => setStepDone(step, !isStepDone(step.id));
 

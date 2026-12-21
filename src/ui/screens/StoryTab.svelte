@@ -17,6 +17,7 @@
   import FoldCard from '../parts/story/FoldCard.svelte';
   import MoneyPanel from '../parts/story/MoneyPanel.svelte';
   import {glideOnReflow} from '../parts/glideOnReflow.ts';
+  import {radioGroupKeys} from '../parts/radioGroupKeys.ts';
 
   const pickedIndex = $derived(SECTIONS.findIndex((section) => section.name === picked.section));
   function pick(section: StorySection) {
@@ -27,7 +28,13 @@
 </script>
 
 <Screen id="story" title="Story" largeTitle>
-  <div class="segmented picker" role="radiogroup" aria-label="Section" style:--picked={pickedIndex}>
+  <div
+    class="segmented picker"
+    role="radiogroup"
+    {@attach radioGroupKeys}
+    aria-label="Section"
+    style:--picked={pickedIndex}
+  >
     <span class="thumb" aria-hidden="true"></span>
     {#each SECTIONS as section (section.name)}
       <button
@@ -91,7 +98,7 @@
     bottom: 2px;
     left: 2px;
     width: calc((100% - 4px - 3 * 2px) / 4);
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     background: var(--color-surface-pressed);
     box-shadow: var(--shadow-raised);
     transform: translateX(calc(var(--picked) * (100% + 2px)));

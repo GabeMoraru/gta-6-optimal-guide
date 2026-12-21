@@ -1,23 +1,12 @@
 <!-- The Leonida poster as a map you move with one thumb: drag to pan (it coasts when flung), pinch to zoom, double-tap
-     to zoom in ×2 where you tapped. The camera is three registered CSS properties on one element (`.stage`): the
-     poster (one GPU layer) and every pin read them, so a frame is one style write and no re-render; Web Animations
-     tween them for flights. Pins are clustered and culled only when the camera settles (model/mapLayers.ts). Pins near
-     an edge (under the status bar, the tab bar or off screen) are drawn but not tappable. -->
-<script module lang="ts">
-  const CAMERA_PROPERTIES = {'--camera-x': '0', '--camera-y': '0', '--camera-scale': '1'};
-  if (typeof CSS !== 'undefined' && 'registerProperty' in CSS)
-    for (const [name, initialValue] of Object.entries(CAMERA_PROPERTIES)) {
-      try {
-        CSS.registerProperty({name, syntax: '<number>', inherits: true, initialValue});
-      } catch (error) {
-        // registered already (a hot reload); anything else is a real failure
-        if (!(error instanceof DOMException && error.name === 'InvalidModificationError')) throw error;
-      }
-    }
-</script>
-
+     to zoom in ×2 where you tapped. The camera is a compositor transform: the stage (the poster, one GPU layer) takes
+     translate + scale, the pins' layer takes the same move relative to the zoom the pins were last laid out at, and
+     each pin counter-scales so it keeps its printed size. A pan is two transform writes a frame (batched in one
+     animation frame); a flight is Web Animations of transforms only, so it runs off the main thread. Pins are
+     clustered, culled and laid out again only when the camera settles (model/mapLayers.ts). Pins near an edge (under
+     the status bar, the tab bar or off screen) are drawn but not tappable. -->
 <script lang="ts">
-  import type {Snippet} from 'svelte';
+  import {flushSync, type Snippet} from 'svelte';
   import {EASE, animate} from '../../../kit/motion.ts';
   import {
     MAX_SCALE,
@@ -29,12 +18,13 @@
     type Camera,
   } from '../../../model/map.ts';
   import {clusterMarks, flightPath, type MapCluster, type MapMark} from '../../../model/mapLayers.ts';
-  import posterUrl from '../../leonida-map.jpg';
   import {posterGestures} from './posterGestures.ts';
+  import PosterTiles from './PosterTiles.svelte';
 
   let {
     marks,
     pin,
+    overlay,
     onbackgroundtap,
     onsettle,
     onready,
@@ -42,6 +32,8 @@
     marks: MapMark[];
     /** draws one cluster (a lone pin or a count); `tappable` is false near the edges */
     pin: Snippet<[cluster: MapCluster, tappable: boolean]>;
+    /** drawn under the pins, in poster pixels × `layoutScale` (the zoom the pins are laid out at) */
+    overlay?: Snippet<[layoutScale: number]>;
     onbackgroundtap?: () => void;
     /** the camera came to rest (after a gesture, a flight or a resize) */
     onsettle?: (camera: Camera) => void;
@@ -54,13 +46,16 @@
 
   let viewport: HTMLElement;
   let stage: HTMLElement;
+  let pinsLayer: HTMLElement;
   let safeFrame: HTMLElement;
   let camera: Camera = {x: 0, y: 0, scale: 0.1};
   let size = $state({width: 0, height: 0, safeTop: 0, safeBottom: 0});
   let settledScale = $state(0.1);
   let settledTranslate = $state({x: 0, y: 0});
   let posterLoaded = $state(false);
-  let running: Animation | null = null;
+  /** the flight playing now: the stage's, the pins layer's and each pin's counter-scale */
+  let running: Animation[] = [];
+  let pendingStyleWrite = 0;
 
   const clusters = $derived(clusterMarks(marks, settledScale, CLUSTER_RADIUS_PX));
   const shown = $derived.by(() => {
@@ -83,48 +78,70 @@
     return result;
   });
 
+  const stageTransform = (at: Camera) => `translate3d(${at.x}px, ${at.y}px, 0) scale(${at.scale})`;
+  // the pins are laid out at settledScale: their layer moves and zooms relative to it, each pin undoes the zoom
+  const pinsTransform = (at: Camera) => `translate3d(${at.x}px, ${at.y}px, 0) scale(${at.scale / settledScale})`;
+  const pinUnscale = (at: Camera) => `scale(${settledScale / at.scale})`;
+  function writeCamera() {
+    cancelAnimationFrame(pendingStyleWrite);
+    pendingStyleWrite = 0;
+    stage.style.transform = stageTransform(camera);
+    pinsLayer.style.transform = pinsTransform(camera);
+    pinsLayer.style.setProperty('--pin-unscale', String(settledScale / camera.scale));
+  }
+  /** moves the camera; the styles are written once, in the next frame (a pinch moves it twice a frame) */
   function setCamera(next: Camera) {
     camera = next;
-    stage.style.setProperty('--camera-x', String(next.x));
-    stage.style.setProperty('--camera-y', String(next.y));
-    stage.style.setProperty('--camera-scale', String(next.scale));
+    pendingStyleWrite ||= requestAnimationFrame(writeCamera);
   }
   const clamped = (next: Camera) => clampCamera(next, size.width, size.height);
   function settle() {
     settledScale = camera.scale;
     settledTranslate = {x: camera.x, y: camera.y};
+    // the pins re-lay out at this zoom (Svelte, before the next paint): their layer drops to scale 1 with them
+    writeCamera();
     onsettle?.({...camera});
   }
   /** a running flight stops where it is (a finger caught the map) */
   function stopMotion() {
-    if (!running) return;
-    const style = getComputedStyle(stage);
-    const read = (name: string) => parseFloat(style.getPropertyValue(name));
-    const now = {x: read('--camera-x'), y: read('--camera-y'), scale: read('--camera-scale')};
-    running.cancel();
-    running = null;
-    if ([now.x, now.y, now.scale].every(Number.isFinite)) setCamera(now);
+    if (!running.length) return;
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(stage).transform);
+    for (const animation of running) animation.cancel();
+    running = [];
+    camera = {x: matrix.e, y: matrix.f, scale: matrix.a};
+    writeCamera();
   }
   /** plays cameras as keyframes; resolves true when it lands, false when a finger or a newer move stopped it */
   function play(cameras: Camera[], options: KeyframeAnimationOptions): Promise<boolean> {
     stopMotion();
-    const from = camera;
-    setCamera(cameras.at(-1)!);
-    const keyframes = [from, ...cameras.slice(1)].map((each) => ({
-      '--camera-x': String(each.x),
-      '--camera-y': String(each.y),
-      '--camera-scale': String(each.scale),
-    }));
-    const animation = animate(stage, keyframes, options);
-    if (!animation) {
+    // a pin the move just made solo (the focused one) must be in the DOM to get its counter-scale
+    flushSync();
+    const path = [camera, ...cameras.slice(1)];
+    camera = cameras.at(-1)!;
+    writeCamera();
+    const stageFlight = animate(
+      stage,
+      path.map((each) => ({transform: stageTransform(each)})),
+      options,
+    );
+    if (!stageFlight) {
       settle();
       return Promise.resolve(true);
     }
-    running = animation;
-    return animation.finished.then(
+    const unscaleFrames = path.map((each) => ({transform: pinUnscale(each)}));
+    const flight = [
+      stageFlight,
+      pinsLayer.animate(
+        path.map((each) => ({transform: pinsTransform(each)})),
+        options,
+      ),
+      ...[...pinsLayer.querySelectorAll('.slot')].map((slot) => slot.animate(unscaleFrames, options)),
+    ];
+    running = flight;
+    return stageFlight.finished.then(
       () => {
-        if (running !== animation) return false;
-        running = null;
+        if (running !== flight) return false;
+        running = [];
         // the landing shows first (an ink drop); the pins regroup for the new zoom a frame later
         requestAnimationFrame(settle);
         return true;
@@ -168,7 +185,7 @@
     };
     if (!size.width || !size.height) return;
     if (first) {
-      setCamera(fitCamera());
+      camera = fitCamera();
       settle();
       onready?.();
     } else jumpTo(camera);
@@ -188,14 +205,10 @@
     observer.observe(element);
     return () => {
       observer.disconnect();
-      running?.cancel();
+      cancelAnimationFrame(pendingStyleWrite);
+      for (const animation of running) animation.cancel();
     };
   }
-
-  // a poster already in the cache can finish before the handler is attached
-  const watchPoster = (image: HTMLImageElement) => {
-    if (image.complete && image.naturalWidth) posterLoaded = true;
-  };
 </script>
 
 <div
@@ -214,24 +227,18 @@
       style:height="{POSTER_HEIGHT}px"
       aria-hidden="true"
     ></div>
-    <img
-      class={['layer', 'poster', posterLoaded && 'loaded']}
-      src={posterUrl}
-      width={POSTER_WIDTH}
-      height={POSTER_HEIGHT}
-      decoding="async"
-      draggable="false"
-      alt="The official Leonida map poster"
-      onload={() => (posterLoaded = true)}
-      {@attach watchPoster}
-    />
-    <div class="pins">
-      {#each shown as { cluster, tappable } (cluster.key)}
-        <div class={['slot', cluster.marks[0].solo && 'raised']} style:--px={cluster.at[0]} style:--py={cluster.at[1]}>
-          {@render pin(cluster, tappable)}
-        </div>
-      {/each}
-    </div>
+    <PosterTiles label="The official Leonida map poster" onloaded={() => (posterLoaded = true)} />
+  </div>
+  <div class="pins" bind:this={pinsLayer}>
+    {@render overlay?.(settledScale)}
+    {#each shown as { cluster, tappable } (cluster.key)}
+      <div
+        class={['slot', cluster.marks[0].solo && 'raised', cluster.marks[0].state === 'current' && 'top']}
+        style:translate="{cluster.at[0] * settledScale}px {cluster.at[1] * settledScale}px"
+      >
+        {@render pin(cluster, tappable)}
+      </div>
+    {/each}
   </div>
 </div>
 
@@ -253,16 +260,22 @@
     pointer-events: none;
     visibility: hidden;
   }
-  .stage {
+  /* the camera's two moving layers, both scaled about their top left corner */
+  .stage,
+  .pins {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
   }
   .layer {
     position: absolute;
     left: 0;
     top: 0;
-    transform-origin: 0 0;
-    transform: translate3d(calc(var(--camera-x) * 1px), calc(var(--camera-y) * 1px), 0) scale(var(--camera-scale));
     pointer-events: none;
   }
   .skeleton {
@@ -272,36 +285,21 @@
   .skeleton.loaded {
     animation: none;
   }
-  .poster {
-    max-width: none;
-    opacity: 0;
-    will-change: transform;
-    -webkit-user-drag: none;
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-  .poster.loaded {
-    opacity: 1;
-  }
-  .pins {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
+  /* a pin keeps its printed size: it undoes its layer's zoom (a flight animates this transform per pin) */
   .slot {
     position: absolute;
     left: 0;
     top: 0;
     width: 0;
     height: 0;
-    transform: translate3d(
-      calc((var(--px) * var(--camera-scale) + var(--camera-x)) * 1px),
-      calc((var(--py) * var(--camera-scale) + var(--camera-y)) * 1px),
-      0
-    );
+    transform: scale(var(--pin-unscale, 1));
   }
-  /* the current mission and the focused pin print over their neighbours */
+  /* solo pins (Up next, the way's next stops, the focused pin) print over their neighbours, Up next over all */
   .raised {
     z-index: 1;
+  }
+  .top {
+    z-index: 2;
   }
   @keyframes breathe {
     from {

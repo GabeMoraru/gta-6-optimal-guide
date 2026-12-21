@@ -47,16 +47,44 @@
   }
   $effect(() => registerClose(close));
 
+  // a modal: focus moves to the title, the rest of the page (a sheet beneath too) goes inert, and on close focus
+  // returns to whatever opened it. Toasts (role=status) stay live: their action may answer what the sheet did.
+  function holdFocusWhileOpen(sheetNode: HTMLElement) {
+    const layer = sheetNode.parentElement;
+    if (!layer) throw new Error('A sheet must be rendered inside an element');
+    const ownDim = sheetNode.previousElementSibling;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const madeInert = [...layer.children].filter(
+      (sibling): sibling is HTMLElement =>
+        sibling instanceof HTMLElement &&
+        sibling !== sheetNode &&
+        sibling !== ownDim &&
+        !sibling.inert &&
+        sibling.getAttribute('role') !== 'status',
+    );
+    for (const sibling of madeInert) sibling.inert = true;
+    sheetNode.querySelector<HTMLElement>('.head h2')?.focus({preventScroll: true});
+    return () => {
+      for (const sibling of madeInert) sibling.inert = false;
+      if (opener?.isConnected) opener.focus({preventScroll: true});
+    };
+  }
+
   // pull the grabber down to close (far, or flicked); a short pull springs back, carrying the release speed
   const CLOSE_PULL_PX = 120,
     CLOSE_FLICK_PX_PER_MS = 0.6;
+  // read once as the pull starts: reading it on every move, right after the transform write, forced a style recalc
+  let panelHeightAtPullStart = 1;
   const pullDown = draggable({
     axis: 'y',
+    onStart() {
+      panelHeightAtPullStart = panel.offsetHeight || 1;
+    },
     onMove({deltaY}) {
       const pulledDown = Math.max(0, deltaY);
       panel.dataset.dragging = 'true';
       panel.style.transform = `translateY(${pulledDown}px)`;
-      dim.style.opacity = String(1 - Math.min(1, pulledDown / panel.offsetHeight));
+      dim.style.opacity = String(1 - Math.min(1, pulledDown / panelHeightAtPullStart));
     },
     onEnd({deltaY, velocityY}) {
       const pulledDown = Math.max(0, deltaY);
@@ -83,6 +111,7 @@
   bind:this={panel}
   {@attach enter}
   {@attach slideOnResize}
+  {@attach holdFocusWhileOpen}
   style:--depth={depth}
   role="dialog"
   aria-modal="true"
@@ -93,7 +122,7 @@
     <i></i>
   </div>
   <header class="head">
-    <h2>{title}</h2>
+    <h2 tabindex="-1">{title}</h2>
     <button class="barButton" id="closeSheet" aria-label="Close" onclick={close}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
     </button>
@@ -136,7 +165,7 @@
   .grabber i {
     width: 40px;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-pill, 999px);
     background: var(--color-text-faint);
   }
   .head {
@@ -150,6 +179,10 @@
   h2 {
     margin: 0;
     font: var(--font-title);
+  }
+  /* focused on open so screen readers start at the title; it is no control, so no ring */
+  h2:focus {
+    outline: none;
   }
   .body {
     overflow-y: auto;

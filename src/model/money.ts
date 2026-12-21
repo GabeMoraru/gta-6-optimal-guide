@@ -20,10 +20,22 @@ export const SAVINGS_PERKS: [amount: number, perk: string][] = [
   [10000, '20% off RydeMe'],
   [100000, '20% off garages'],
   [500000, '10% off liveries'],
-  [1000000, '100% item'],
+  [1000000, 'Counts toward 100%'],
   [2000000, 'Best ending'],
 ];
 export const BEST_ENDING_SAVINGS = 2_000_000;
+/** where a savings balance sits on the perk track: each perk an equal step along it (on a linear $2M scale the $5k,
+    $10k and $100k perks would crowd into the first twentieth) */
+export function savingsTrackFraction(savings: number | null): number {
+  const balance = savings ?? 0;
+  let previousAmount = 0;
+  for (const [index, [amount]] of SAVINGS_PERKS.entries()) {
+    if (balance < amount)
+      return (index + (balance - previousAmount) / (amount - previousAmount)) / SAVINGS_PERKS.length;
+    previousAmount = amount;
+  }
+  return 1;
+}
 
 /** "$75k", "1.2m", "150,000" → a number; empty → null; anything else → NaN */
 export function parseMoney(text: string): number | null {

@@ -8,7 +8,7 @@ colors:
   stock-pressed: '#1f3135'
   print-text: '#eef4ee'
   print-muted: '#9db1ab'
-  print-faint: '#64786f'
+  print-faint: '#80948b'
   sun-yellow: '#ffd23f'
   on-sun-yellow: '#1d1600'
   flamingo-coral: '#ff6b5e'
@@ -53,6 +53,36 @@ typography:
     lineHeight: 1
     letterSpacing: 0.02em
     fontFeature: tnum
+  display-5xl:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 64px
+    fontWeight: 900
+    lineHeight: 0.85
+  display-4xl:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 52px
+    fontWeight: 900
+    lineHeight: 0.92
+  display-2xl:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 34px
+    fontWeight: 900
+    lineHeight: 1
+  display-l:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 22px
+    fontWeight: 800
+    lineHeight: 1.02
+  display-m:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 17px
+    fontWeight: 800
+    lineHeight: 1
+  display-xs:
+    fontFamily: "'Big Shoulders Display', 'Arial Narrow', sans-serif"
+    fontSize: 12px
+    fontWeight: 800
+    lineHeight: 1
   headline:
     fontFamily: '-apple-system, system-ui, sans-serif'
     fontSize: 17px
@@ -79,10 +109,13 @@ typography:
     fontWeight: 600
     lineHeight: 1.3
 rounded:
+  2xs: 2px
+  xs: 4px
   small: 8px
   medium: 12px
   large: 18px
   sheet: 28px
+  pill: 999px
 spacing:
   space-1: 4px
   space-2: 8px
@@ -113,7 +146,7 @@ components:
   tag:
     textColor: '{colors.print-muted}'
     typography: '{typography.caption}'
-    rounded: 5px
+    rounded: '{rounded.xs}'
     padding: 0 7px
     height: 20px
   tag-missable:
@@ -190,7 +223,8 @@ Process inks on night stock: a quiet three-layer ground so a few saturated inks 
   `--color-surface-raised`): buttons, fields, segmented controls. **Pressed** (#1f3135, `--color-surface-pressed`): the
   `:active` state.
 - **Print** text: `--color-text` (#eef4ee), `--color-text-muted` (#9db1ab, secondary and resting rows),
-  `--color-text-faint` (#64786f, placeholders and bullets).
+  `--color-text-faint` (#80948b, the quietest legible print: tab labels, serials, counts, section labels, chevrons,
+  placeholders, done rows; 5.5:1 on surface, 4.9:1 on raised, so never below 4.5:1 at rest).
 - **Lines:** `--color-line` (pale mint at 10%) hairlines between rows; `--color-line-strong` (20%) tag and check
   outlines. `--color-scrim` dims behind sheets.
 
@@ -213,16 +247,30 @@ poster face of a scratcher's game name. Always upper case in titles.
 ### Hierarchy
 
 - **Large Title** (900, 42px, 1, `--font-large-title`): a tab's title, mixed case ("Leonida Route").
-- **Ticket** (900, 40px, 0.94, `--font-ticket`): the Up next mission title, upper case, balanced; the step screen sets
-  it at 38px.
-- **Title** (800, 26px, 1.02, `--font-title`): chapter stub names (22px there), upper case.
+- **Ticket** (900, 40px, 0.94, `--font-ticket`): the Up next mission title and the step screen's title, upper case,
+  balanced (the same size at both ends of the title's morph).
+- **Title** (800, 26px, 1.02, `--font-title`): card titles, upper case; row titles in a list (chapter stubs, play spots,
+  the timeline, fold cards) take it at display-l, 22px.
 - **Serial** (800, 15px, 1, `--font-serial`, tabular numerals, tracked 0.02em): counts, step numbers ("No. 064/220"),
   money. Class `.serial`.
 - **Headline** (600, 17px, `--font-headline`): button labels, row titles.
 - **Body / Callout / Footnote** (400; 17, 15, 13px): reading text; guide bullets are callout.
 - **Caption** (600, 12px, `--font-caption`): tags; section labels upper case, tracked `--tracking-caps` (0.08em).
 
-Fields stay at 16px or more (iOS zooms into smaller ones).
+**Display and numeral ramp** (Big Shoulders, `--font-size-display-*`): xs 12 (pin counts, map dots, chips, small
+serials), s 15 (serial, band labels, section heads), m 17 (small numerals and labels: the tear label, the Done bar's next
+title, money ladder amounts), l 22 (row titles, inline numerals and amounts, the Done bar stamp), xl 26 (title, the step
+ticket stamp, play spot counts), 2xl 34 (stub numerals, the Up next and celebration stamps), 3xl 40 (ticket, big counts),
+4xl 52 (the celebration's chapter title), 5xl 64 (the Checklists tally). A size off this ramp is a new role: add it here
+and in `theme.css`, never in a component.
+
+**Text ramp** (SF, `--font-size-*`): caption 12, footnote 13, callout 15, body 17 (headline is body at 600).
+
+Every size is a rem token (1rem = 16px at the default text size), so text zoom scales the whole ramp; components read the
+tokens and never write a px font size (`test/conventions.js`). Type does not follow iOS's own Text Size
+(`-apple-system-body`): CSS cannot cap it, and at the accessibility sizes the fixed ticket furniture (58px stubs, the
+Done bar, map pins) would break. Pinch zoom stays on (no `maximum-scale`), so fields stay at 16px or more: iOS zooms into
+a smaller one by itself.
 
 ## Layout
 
@@ -242,9 +290,12 @@ The tab bar is the one glass surface (stock at 78%, `blur(20px) saturate(1.4)`).
 
 ## Shapes
 
-Tickets have small radii; sheets keep iOS's. `--radius-small` 8px (check boxes, segments), `--radius-medium` 12px
-(buttons, fields, grouped lists), `--radius-large` 18px (tickets), `--radius-sheet` 28px. Chips and tags 5px; numbered
-bullets 6px; plain bullets are small rotated squares. Borders are inset hairlines (`box-shadow: inset 0 0 0 1px`), not
+Tickets have small radii; sheets keep iOS's. `--radius-2xs` 2px (tiny marks: bullets, swatches, ink bars, map
+marks), `--radius-xs` 4px (chips, tags, numbered bullets, stamps, inline code, skeleton bars), `--radius-small` 8px
+(check boxes, segments), `--radius-medium` 12px (buttons, fields, grouped lists), `--radius-large` 18px (tickets),
+`--radius-sheet` 28px, `--radius-pill` (capsules: switches, round-ended buttons, badges, meters); a circle is 50%. A
+segmented track is its segment's radius plus its 2px padding, so the corners stay concentric. Plain bullets are small
+rotated squares. Radii are tokens only (`test/conventions.js`). Borders are inset hairlines (`box-shadow: inset 0 0 0 1px`), not
 CSS borders. Perforation (`--perforation`, `.perforation`): a 6px row of punched dots in stock color between stubs.
 
 ## Components
@@ -256,11 +307,11 @@ CSS borders. Perforation (`--perforation`, `.perforation`): a 6px row of punched
   repeating radial line patterns in the chapter `--ink` over a 22% ink wash, holding the chapter name (display 15px,
   upper case, tracked) and the serial step number. The Up next ticket (`UpNextTicket.svelte`) adds the mission title,
   who chip, where line and Mark done.
-- **Stamp:** marking done slams a lime DONE stamp (display 900, 34px, double 3px lime rule, worn by a radial mask) and
+- **Stamp** (`.stampInk`, each stamp sets its own size and place): marking done slams a lime DONE stamp (display 900, 34px, double 3px lime rule, worn by a radial mask) and
   tears the ticket off; a finished chapter is stamped COMPLETE while stubs rain down (`ticketRain.ts`).
-- **Who chip** (`.who`): 20px, radius 5px, display 800 12px upper case, stock-color text on the player's ink.
-- **Tag** (`.tag`): 20px quiet pill with an inset hairline; `.missable` coral outline, `.soon` solid coral, `.done` lime
-  outline.
+- **Who chip** (`.who`): 20px, radius xs, display 800 12px upper case, stock-color text on the player's ink.
+- **Tag** (`.tag`): 20px quiet pill with an inset hairline; `.missable` coral outline (closes later), `.urgent` solid coral
+  (missable this mission, or the next point of no return: the most urgent prints loudest), `.done` lime outline.
 - **Check** (`.check`): 44px target, 26px box, radius 8px; checked fills lime and draws the tick on.
 - **Grouped lists** (`.group`, `.groupRow`, `.groupLabel`): iOS settings style on surface stock, hairlines between rows.
 - **Fields** (`.field`): raised stock, inset hairline; focus is a 2px yellow inset ring.
@@ -269,6 +320,40 @@ CSS borders. Perforation (`--perforation`, `.perforation`): a 6px row of punched
 - **Meter** (`.meter`): 6px bar, `--meter-ink` (lime by default).
 - **Foil:** a canvas of silver foil laid over the hidden words' line boxes; rubbing flakes it away, a tap sweeps it off,
   revealed text sharpens from blur.
+- **Done bar** (`StepDoneBar.svelte`): the step screen's one yellow action, 56px, pinned above the tab bar with
+  `--shadow-floating` over a stock fade. On the step that is up next it reads "Done", a dotted perforation, then the
+  next ticket (serial numerals over its display title) and a chevron; done, it turns lime with DONE as a dark stamp.
+- **Tear strip** (`TearStrip.svelte`): stands in for Mark done (on the Up next ticket and the Done bar) on a point of
+  no return with missables open. A stub in the chapter ink on a paper of its own, a perforation of holes, a round
+  knob and three beckoning chevrons; dragged past 60% it rips off. A tap opens Not yet / Tear off (coral).
+- **Point of no return gate** (`PonrGate.svelte`): under the step's ticket, a coral box (20% coral wash, 2px coral
+  inset rule) headed in tracked serial caps, the open count in display numerals, and the open missables as rows (three,
+  then a quiet "N more"). With none open it calms to a lime hairline: "Nothing left open: safe to go."
+- **Way ahead** (`MapWayAhead.svelte`): on the map, a line in Up next's chapter ink cased in stock through the next
+  pins in play order, ending at a coral perforated ring on the point of no return.
+- **Map key** (Layers drawer, `MapLayersPanel.svelte`): two lines of small swatches with labels: the chapter inks, then
+  Up next, Missable and the way to no return.
+
+## Motion
+
+Curves and durations are tokens in `theme.css`: `--ease-out` (a steep deceleration) for arrivals and state changes,
+`--ease-in` for exits, `--ease-screen` and `--ease-sheet` for screens and sheets; `--duration-fast` 150ms, `--duration-base`
+260ms, `--duration-slow` 460ms, `--duration-screen` 420ms. Per-frame motion is transform and opacity only (the tab ink,
+meters, the tear knob).
+
+- **The stamp is the one deliberate bounce.** `stampLands.ts` slams the DONE stamp down from 2.4× and faint, overshoots
+  to 0.94 and settles at its tilt; then what it struck dips 3px and comes back. `--ease-stamp` is that overshoot as a
+  curve. `--ease-spring` is kept for physical snaps (a switch knob, a map pin, a reordered spot), never for indicators:
+  the tab ink slides on `--ease-out`.
+- **Continuity:** a push slides the new screen in; a tab switch fades the new screen in over the old one. A tapped title
+  (a row's, the Up next ticket's, the Done bar's next ticket) morphs into the step screen's title, clipped to its box,
+  its words swapped in 110ms. Keep going grows into the Up next ticket. The toast and the tab bar hold still, live,
+  while the screen changes under them.
+- **The tear** follows the thumb, springs back with the release's speed, and rips off fast before the stub falls. Its
+  chevrons beckon three times as it shows, then rest.
+- **The map** flies to Up next, then inks the way ahead out from it.
+- **Reduced motion:** nothing moves. Screen changes are a 150ms fade of the new screen over the old; the stamp fades in;
+  the way ahead fades in; the tear is a tap and a confirm.
 
 ## Do's and Don'ts
 

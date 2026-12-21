@@ -96,6 +96,10 @@ button.groupRow:active {
 .field:focus {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
+/* the inset ring is the field's focus mark: no second outline (an iOS text input always matches :focus-visible) */
+.field:focus-visible {
+  outline: none;
+}
 .field::placeholder {
   color: var(--color-text-faint);
 }
@@ -131,6 +135,11 @@ button.groupRow:active {
   font: var(--font-serial);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
+}
+/* a ticket band's step number stays one piece at any text size: the band's words ellipsize beside it instead */
+.guilloche .serial {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* a ticket: printed stock with a guilloche band; `--ink` is its chapter field */
@@ -171,8 +180,8 @@ button.groupRow:active {
   align-items: center;
   height: 20px;
   padding: 0 7px;
-  border-radius: 5px;
-  font: 800 12px/1 var(--font-family-display);
+  border-radius: var(--radius-xs);
+  font: 800 var(--font-size-display-xs) / 1 var(--font-family-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-background);
@@ -195,7 +204,7 @@ button.groupRow:active {
   gap: 4px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   font: var(--font-caption);
   white-space: nowrap;
   color: var(--color-text-muted);
@@ -205,7 +214,8 @@ button.groupRow:active {
   color: var(--color-missable);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-missable) 55%, transparent);
 }
-.tag.soon {
+/* solid coral: the most urgent missable (this mission, the next point of no return); later ones keep the outline */
+.tag.urgent {
   color: var(--color-on-accent);
   background: var(--color-missable);
   box-shadow: none;
@@ -240,7 +250,7 @@ button.groupRow:active {
   top: 0.62em;
   width: 6px;
   height: 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-2xs);
   background: var(--color-text-faint);
   transform: rotate(45deg);
 }
@@ -257,11 +267,11 @@ ol.bullets > li::before {
   top: 1px;
   width: 21px;
   height: 21px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   transform: none;
   display: grid;
   place-items: center;
-  font: 800 13px/1 var(--font-family-display);
+  font: 800 var(--font-size-display-xs) / 1 var(--font-family-display);
   color: var(--color-background);
   background: var(--color-text-muted);
 }
@@ -282,7 +292,7 @@ ol.bullets > li::before {
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   box-shadow: inset 0 0 0 2px var(--color-line-strong);
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -300,11 +310,11 @@ ol.bullets > li::before {
   stroke-dashoffset: 24;
   transition: stroke-dashoffset var(--duration-base) var(--ease-out);
 }
-.check[aria-pressed='true'] .box {
+.check:is([aria-pressed='true'], [aria-checked='true']) .box {
   background: var(--color-success);
   box-shadow: none;
 }
-.check[aria-pressed='true'] .box svg {
+.check:is([aria-pressed='true'], [aria-checked='true']) .box svg {
   stroke-dashoffset: 0;
 }
 
@@ -315,15 +325,15 @@ ol.bullets > li::before {
   grid-auto-columns: 1fr;
   gap: 2px;
   padding: 2px;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-small) + 2px);
   background: var(--color-surface-raised);
 }
 .segmented button {
   min-height: 36px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: transparent;
-  font: 600 14px/1 var(--font-family-text);
+  font: 600 var(--font-size-callout) / 1 var(--font-family-text);
   color: var(--color-text-muted);
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -352,17 +362,30 @@ ol.bullets > li::before {
 /* a progress bar in ink */
 .meter {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-raised);
   overflow: hidden;
 }
 .meter > span {
   display: block;
   height: 100%;
-  width: calc(var(--fraction, 0) * 100%);
   border-radius: inherit;
   background: var(--meter-ink, var(--color-success));
-  transition: width var(--duration-slow) var(--ease-out);
+  /* the full bar, slid back out of the clipped track by what is left: a transform (no layout per frame), and unlike
+     scaleX its rounded end keeps its shape at any fraction */
+  transform: translateX(calc((var(--fraction, 0) - 1) * 100%));
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* the rubber stamp's ink (DONE, COMPLETE): lime, a double rule, display caps; each stamp sets its own size and place */
+.stampInk {
+  border: 3px double var(--color-success);
+  border-radius: var(--radius-small);
+  font-family: var(--font-family-display);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-success);
 }
 
 ::selection {

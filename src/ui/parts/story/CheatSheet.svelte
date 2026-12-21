@@ -5,13 +5,14 @@
   import Rich from '../Rich.svelte';
   import FoldCard from './FoldCard.svelte';
 
-  // money lives in the Money section
-  const COVERED_BY_MONEY_SECTION = new Set(['Money gates', 'Family Savings perks']);
+  // money lives in the Money section; the best ending in the Ending section, which also keeps its finale choices
+  // under foil (this card would print them plainly)
+  const COVERED_BY_OTHER_SECTIONS = new Set(['Money gates', 'Family Savings perks', 'Best ending needs']);
   const cards = [
     {h: 'Stay alive in fights', rows: SURVIVAL_RULES},
     {h: 'Stealth basics', rows: STEALTH_RULES},
     {h: 'Lose the heat, in order', rows: HEAT_RULES},
-    ...CHEATSHEET.filter((card) => !COVERED_BY_MONEY_SECTION.has(card.h)),
+    ...CHEATSHEET.filter((card) => !COVERED_BY_OTHER_SECTIONS.has(card.h)),
   ];
 </script>
 

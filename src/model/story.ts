@@ -1,6 +1,7 @@
 /* Where the player is in the story and what that means for every step: passed, closed (missed), available now,
    closing before the next point of no return. Pure: every rule takes the player's progress as an argument. */
-import {STEP_BY_ID, STEPS, STORY_STEPS, isTimed, type Step} from './guide.ts';
+import {STEP_BY_ID, STEPS, STORY_STEPS, isTimed, shortTitle, type Step} from './guide.ts';
+import {splitSentences} from './text.ts';
 
 /** what the story pointer and the done marks need from the player's progress */
 export interface StoryProgress {
@@ -98,6 +99,17 @@ export function isAvailable(progress: StoryProgress, step: Step) {
   return step.index < story.index;
 }
 
+/** the step marked done most recently ("Last time: finished Lab Fees"), or null when no mark has a time */
+export function lastFinishedStep(progress: StoryProgress): Step | null {
+  let latestStep: Step | null = null,
+    latestAt = 0;
+  for (const [stepId, doneAt] of Object.entries(progress.done)) {
+    const step = STEP_BY_ID.get(stepId);
+    if (step && doneAt > latestAt) [latestStep, latestAt] = [step, doneAt];
+  }
+  return latestStep;
+}
+
 /** the one thing to do next */
 export function nextUp(progress: StoryProgress): Step | null {
   return (
@@ -107,11 +119,32 @@ export function nextUp(progress: StoryProgress): Step | null {
   );
 }
 
+/** what Up next becomes once `step` is marked done (the step screen's Done hands the player straight to it) */
+export function nextUpAfterDone(progress: StoryProgress, step: Step): Step | null {
+  const storyStepId = storyStepAfterDone(progress, step);
+  return nextUp({...progress, done: {...progress.done, [step.id]: 0}, storyStepId});
+}
+
+const timedRank = (step: Step) => (isTimed(step) ? 0 : 1);
+const timedFirstThenRouteOrder = (a: Step, b: Step) => timedRank(a) - timedRank(b) || a.index - b.index;
+
 /** the open missables to clear before the next point of no return, timed ones first */
-export function urgentMissables(progress: StoryProgress): Step[] {
-  const urgent = STEPS.filter((step) => closesSoon(progress, step));
-  const timed = (step: Step) => (isTimed(step) ? 0 : 1);
-  return urgent.sort((a, b) => timed(a) - timed(b) || a.index - b.index);
+export const urgentMissables = (progress: StoryProgress): Step[] =>
+  STEPS.filter((step) => closesSoon(progress, step)).sort(timedFirstThenRouteOrder);
+
+export const isPointOfNoReturn = (step: Step) => POINTS_OF_NO_RETURN.includes(step);
+
+/**
+ * the missables still open that are gone once this point of no return is played (its own in-mission pickup aside: that
+ * is the mission itself), timed ones first; [] for any other step, or one already done. The gate before marking it done.
+ */
+export function openMissablesBefore(progress: StoryProgress, pointOfNoReturn: Step): Step[] {
+  if (!isPointOfNoReturn(pointOfNoReturn) || isDone(progress, pointOfNoReturn)) return [];
+  return STEPS.filter((step) => {
+    if (step === pointOfNoReturn || !step.miss || isDone(progress, step) || isClosed(progress, step)) return false;
+    const closer = closingStepOf(step);
+    return !!closer && closer.index <= pointOfNoReturn.index;
+  }).sort(timedFirstThenRouteOrder);
 }
 
 /** where the story pointer goes after `step` is marked done: the next undone mission after it, or unchanged */
@@ -144,8 +177,21 @@ export function missStateOf(progress: StoryProgress, step: Step): MissState | nu
   };
 }
 
+/** a missable's first sentence, for one glance on a ticket ("TIMED." alone says nothing the clock icon doesn't) */
+export const missHeadline = (step: Step) =>
+  splitSentences(step.miss ?? '').find((sentence) => !/^timed\.?$/i.test(sentence)) ?? '';
+
 /** done / total over some steps */
 export const countDone = (progress: StoryProgress, steps: Step[]) => ({
   done: steps.filter((step) => isDone(progress, step)).length,
   total: steps.length,
 });
+
+/** "12 missables before Tourist Trap" (the celebration's hand-off), or '' when none close before the next point of no
+    return */
+export function missablesBeforeNextPointOfNoReturn(progress: StoryProgress): string {
+  const pointOfNoReturn = nextPointOfNoReturn(progress);
+  const count = pointOfNoReturn ? urgentMissables(progress).length : 0;
+  if (!pointOfNoReturn || !count) return '';
+  return `${count} ${count === 1 ? 'missable' : 'missables'} before ${shortTitle(pointOfNoReturn)}`;
+}

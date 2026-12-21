@@ -31,8 +31,11 @@
       };
     }),
   );
-  // the chapter the player is in starts open; the rest fold
+  // the chapter the player is in starts open, and opens when the story pointer moves into another; the rest fold
   let openChapters: Record<number, boolean> = $state({[currentStoryStep().chapter ?? 0]: true});
+  $effect(() => {
+    openChapters[currentChapterNumber] = true;
+  });
 </script>
 
 <div class="stack" {@attach glideOnReflow}>
@@ -136,8 +139,9 @@
     place-items: center;
     align-self: stretch;
     width: 54px;
-    font: 900 32px/1 var(--font-family-display);
-    color: color-mix(in srgb, var(--ink) 70%, var(--color-background));
+    font: 900 var(--font-size-display-2xl) / 1 var(--font-family-display);
+    /* full ink on its 14% tint: every chapter ink clears 4:1 (large text needs 3:1); current inverts to a solid block */
+    color: var(--ink);
     background: color-mix(in srgb, var(--ink) 14%, var(--color-surface));
   }
   .here .numeral {
@@ -153,7 +157,7 @@
   }
   .name {
     font: var(--font-title);
-    font-size: 21px;
+    font-size: var(--font-size-display-l);
     letter-spacing: var(--tracking-display);
     text-transform: uppercase;
     overflow: hidden;
@@ -172,7 +176,7 @@
   }
   .state {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     font: var(--font-caption);
     box-shadow: inset 0 0 0 1px var(--color-line-strong);
   }

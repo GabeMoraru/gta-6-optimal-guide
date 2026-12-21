@@ -23,6 +23,7 @@ export function showScene(name) {
   progressDocument.value = normalizeProgress({storyStepId: 'wtvc'});
   preferencesDocument.value = normalizePreferences({});
   T.mapMemory.camera = null;
+  T.mapMemory.upNextStepId = null;
   const tab = (tabName, extra = {}) => {
     tabs.current = tabName;
     return {screen: 'tab', tab: tabName, ...extra};
@@ -54,6 +55,24 @@ export function showScene(name) {
     case 'stepStory':
       navigator.resetTo(tab('route'), {screen: 'step', stepId: 'cartel-heist'});
       break;
+    case 'stepPonrClear': {
+      // the Cartel Heist with every missable it takes away already done: the gate is calm, Done is one tap
+      const cartelHeist = T.STEP_BY_ID.get('cartel-heist');
+      for (const missable of T.openMissablesBefore(progressDocument.value, cartelHeist))
+        progressDocument.value.done[missable.id] = 1;
+      navigator.resetTo(tab('route'), {screen: 'step', stepId: 'cartel-heist'});
+      break;
+    }
+    case 'routePonr': {
+      // at Sunset with Chapter 3's Naked Gene still open: Up next is a point of no return, so Mark done is a tear
+      const sunset = T.STEP_BY_ID.get('sunset');
+      const done = Object.fromEntries(
+        T.STEPS.filter((step) => step.index < sunset.index && step.id !== 'naked-gene').map((step) => [step.id, 1]),
+      );
+      progressDocument.value = normalizeProgress({storyStepId: 'sunset', done});
+      navigator.resetTo(tab('route'));
+      break;
+    }
     case 'stepSpots':
       navigator.resetTo(tab('route'), {screen: 'step', stepId: 'ufo'});
       break;
@@ -120,6 +139,8 @@ export const SCENES = [
   'storyMoney',
   'storyTips',
   'stepStory',
+  'stepPonrClear',
+  'routePonr',
   'stepSpots',
   'storyPicker',
   'missablesMissed',

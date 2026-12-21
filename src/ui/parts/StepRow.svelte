@@ -3,13 +3,24 @@
 <script lang="ts">
   import {currentStoryStep, isStepDone, progressDocument, toggleStepDone} from '../../app/progress.svelte.ts';
   import {popIn, popOut, pulse} from '../../kit/transitions.ts';
-  import {isTimed, type Step} from '../../model/guide.ts';
+  import {WHO_CHIP, isTimed, type Step} from '../../model/guide.ts';
   import {missStateOf} from '../../model/story.ts';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
   import {openStepFromTitle} from './transitionNames.ts';
 
-  let {step, morph = true, number}: {step: Step; morph?: boolean; number?: number} = $props();
+  let {
+    step,
+    morph = true,
+    number,
+    showMissableTag = true,
+  }: {
+    step: Step;
+    morph?: boolean;
+    number?: number;
+    /** off where the list itself is the missables (the Missables sheet): the tag would only repeat it */
+    showMissableTag?: boolean;
+  } = $props();
   const done = $derived(isStepDone(step.id));
   const here = $derived(currentStoryStep().id === step.id);
   const miss = $derived(missStateOf(progressDocument.value, step));
@@ -36,11 +47,11 @@
       />
     </span>
     <span class="meta">
-      <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
+      <span class={['who', step.who]}>{WHO_CHIP[step.who]}</span>
       {#if here}<span class="tag hereTag" in:popIn out:popOut>You are here</span>{/if}
       {#if miss?.kind === 'missed'}<span class="tag">Missed</span>
-      {:else if miss && miss.kind !== 'done'}
-        <span class={['tag', 'missable', miss.kind === 'closes' && miss.soon && 'soon']}>
+      {:else if showMissableTag && miss && miss.kind !== 'done'}
+        <span class={['tag', 'missable', miss.kind === 'this-mission' && 'urgent']}>
           <Icon name={isTimed(step) ? 'clock' : 'warning'} />{isTimed(step) ? 'Timed' : 'Missable'}
         </span>
       {/if}

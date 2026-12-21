@@ -29,6 +29,20 @@ const token = (element: Element, name: string) => {
   return value;
 };
 
+/** Foils mounting together (a screen of spoilers) measure all, then write all: one layout, not one per foil. Runs
+    before the frame is painted (a microtask), so no foil shows unpainted. */
+type MeasureFoilLayout = () => (() => void) | null;
+let foilsAwaitingLayout: MeasureFoilLayout[] = [];
+function layOutWithTheOtherFoilsMounting(measureFoilLayout: MeasureFoilLayout) {
+  if (!foilsAwaitingLayout.length)
+    queueMicrotask(() => {
+      const measures = foilsAwaitingLayout;
+      foilsAwaitingLayout = [];
+      for (const writeLayout of measures.map((measure) => measure())) writeLayout?.();
+    });
+  foilsAwaitingLayout.push(measureFoilLayout);
+}
+
 export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover, onCleared, reduced}: Options) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -54,37 +68,55 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover,
   let width = 0,
     height = 0;
 
-  function layout() {
+  /** reads where the line fragments are; null when nothing moved since the last layout (a resize that changed nothing,
+      or the observer's first report, which only repeats the layout made at mount) */
+  function measureLayout() {
     const lineBoxes = [...wrap.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
-    if (!lineBoxes.length) return;
+    if (!lineBoxes.length) return null;
     const box = wrap.getBoundingClientRect();
     const first = lineBoxes[0];
-    const pixelRatio = Math.min(2, devicePixelRatio || 1);
-    width = box.width;
-    height = box.height;
-    // an inline element's absolute children are placed from its first line fragment's top-left
-    canvas.style.left = box.left - first.left + 'px';
-    canvas.style.top = box.top - first.top + 'px';
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    canvas.width = Math.ceil(width * pixelRatio);
-    canvas.height = Math.ceil(height * pixelRatio);
-    context!.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     // the wrap's padding is a bigger rub/tap box, not foil: paint and count only the text's own box
     const style = getComputedStyle(wrap);
     const padTop = parseFloat(style.paddingTop) || 0,
       padBottom = parseFloat(style.paddingBottom) || 0,
       padLeft = parseFloat(style.paddingLeft) || 0,
       padRight = parseFloat(style.paddingRight) || 0;
-    fragments = lineBoxes.map(
-      (rect) =>
-        new DOMRect(
-          rect.left - box.left + padLeft,
-          rect.top - box.top + padTop,
-          Math.max(1, rect.width - padLeft - padRight),
-          Math.max(1, rect.height - padTop - padBottom),
-        ),
-    );
+    const measured = {
+      pixelRatio: Math.min(2, devicePixelRatio || 1),
+      width: box.width,
+      height: box.height,
+      // an inline element's absolute children are placed from its first line fragment's top-left
+      left: box.left - first.left,
+      top: box.top - first.top,
+      fragments: lineBoxes.map(
+        (rect) =>
+          new DOMRect(
+            rect.left - box.left + padLeft,
+            rect.top - box.top + padTop,
+            Math.max(1, rect.width - padLeft - padRight),
+            Math.max(1, rect.height - padTop - padBottom),
+          ),
+      ),
+    };
+    const signature = JSON.stringify([
+      measured,
+      measured.fragments.map((rect) => [rect.x, rect.y, rect.width, rect.height]),
+    ]);
+    if (signature === laidOutSignature) return null;
+    laidOutSignature = signature;
+    return measured;
+  }
+  let laidOutSignature = '';
+
+  function applyLayout(measured: NonNullable<ReturnType<typeof measureLayout>>) {
+    ({width, height, fragments} = measured);
+    canvas.style.left = measured.left + 'px';
+    canvas.style.top = measured.top + 'px';
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    canvas.width = Math.ceil(width * measured.pixelRatio);
+    canvas.height = Math.ceil(height * measured.pixelRatio);
+    context!.setTransform(measured.pixelRatio, 0, 0, measured.pixelRatio, 0, 0);
     cells = new Set();
     scratched = new Set();
     for (const rect of fragments)
@@ -93,6 +125,10 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover,
           cells.add(Math.floor(x / GRID_CELL_PX) + ',' + Math.floor(y / GRID_CELL_PX));
     paint();
   }
+  const layout = () => {
+    const measured = measureLayout();
+    if (measured) applyLayout(measured);
+  };
 
   function paint() {
     const ctx = context!;
@@ -204,12 +240,15 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover,
   // ---- rubbing
   let last: [number, number] | null = null;
   let travel = 0;
-  const local = (event: PointerEvent): [number, number] => {
-    const box = canvas.getBoundingClientRect();
-    return [event.clientX - box.left, event.clientY - box.top];
-  };
+  // read once per stroke: a vertical drag that would move the canvas scrolls the page and cancels the stroke (pan-y)
+  let canvasBox = new DOMRect();
+  const local = (event: PointerEvent): [number, number] => [
+    event.clientX - canvasBox.left,
+    event.clientY - canvasBox.top,
+  ];
   function onDown(event: PointerEvent) {
     if (finished) return;
+    canvasBox = canvas.getBoundingClientRect();
     last = local(event);
     travel = 0;
     canvas.setPointerCapture?.(event.pointerId);
@@ -246,7 +285,10 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover,
     if (!finished && !scratched.size) layout();
   });
   resizeObserver.observe(wrap);
-  layout();
+  layOutWithTheOtherFoilsMounting(() => {
+    const measured = finished ? null : measureLayout();
+    return measured && (() => applyLayout(measured));
+  });
 
   return {
     sweep,

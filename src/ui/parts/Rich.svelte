@@ -24,7 +24,7 @@
   }
   .code {
     padding: 0 3px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     font: 800 1.05em/1 var(--font-family-display);
     letter-spacing: 0.04em;
     color: var(--color-accent);

@@ -8,7 +8,7 @@
 
   let {step}: {step: Step} = $props();
   const FIELDS: [key: keyof Approach, label: string, warning: boolean][] = [
-    ['entry', 'Enter from', false],
+    ['entry', 'Going in', false],
     ['route', 'Route', false],
     ['loot', 'Loot', false],
     ['escape', 'Get out', false],
@@ -52,10 +52,10 @@
   }
   h3 {
     margin: 0 0 var(--space-2);
-    font: 800 15px/1 var(--font-family-display);
+    font: var(--font-serial);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--color-text);
   }
   .warning h3 {
     color: var(--color-missable);

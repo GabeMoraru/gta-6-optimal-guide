@@ -104,6 +104,7 @@
     margin: 0 0 var(--space-4);
     font: var(--font-large-title);
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   /* the foot's scroll edge: content scrolling past the home indicator fades out instead of running under it */
   .homeIndicatorFade {

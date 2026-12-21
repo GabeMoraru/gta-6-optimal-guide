@@ -1,12 +1,14 @@
-<!-- Before it's gone: the open missables before the next point of no return, timed first, each with when it closes.
+<!-- Before it's gone: the open missables before the next point of no return, timed first, each with what to grab (the
+     row's own Missable tag is hidden here: every row would repeat it) and when it closes if sooner than the header's.
      Ticking one off folds it away and the count ticks down. Below, folded shut, what the story has already closed. -->
 <script lang="ts">
   import {progressDocument} from '../../app/progress.svelte.ts';
   import type {SheetProps} from '../../kit/sheets.svelte.ts';
   import {fold, pulse, rise} from '../../kit/transitions.ts';
   import {STEPS, isTimed, shortTitle, type Step} from '../../model/guide.ts';
-  import {missStateOf, nextPointOfNoReturn, urgentMissables} from '../../model/story.ts';
+  import {missHeadline, missStateOf, nextPointOfNoReturn, urgentMissables} from '../../model/story.ts';
   import Icon from '../parts/Icon.svelte';
+  import Rich from '../parts/Rich.svelte';
   import SheetStepList from '../parts/sheets/SheetStepList.svelte';
 
   let {close}: SheetProps = $props();
@@ -38,6 +40,13 @@
 </script>
 
 {#snippet missLine(step: Step)}{missLineOf(step)}{/snippet}
+{#snippet grabLine(step: Step)}
+  <span class="grab">
+    {#if isTimed(step)}<span class="timed">Timed ·</span>{/if}
+    <Rich text={missHeadline(step)} ownerId={step.id} />
+  </span>
+  {#if missLineOf(step)}<span class="closes">{missLineOf(step)}</span>{/if}
+{/snippet}
 
 {#if ponr}
   <header class={['head', !urgent.length && 'clear']}>
@@ -55,7 +64,7 @@
 {/if}
 
 {#if urgent.length}
-  <div transition:fold><SheetStepList steps={urgent} {close} detail={missLine} /></div>
+  <div transition:fold><SheetStepList steps={urgent} {close} detail={grabLine} showMissableTag={false} /></div>
 {/if}
 
 {#if missed.length}
@@ -78,6 +87,23 @@
 {/if}
 
 <style>
+  .grab,
+  .closes {
+    display: block;
+  }
+  .grab {
+    color: var(--color-text);
+  }
+  .closes,
+  .timed {
+    color: var(--color-missable);
+  }
+  .closes {
+    margin-top: 2px;
+  }
+  .timed {
+    font-weight: 600;
+  }
   .head {
     margin: 0 0 var(--space-4);
     padding: var(--space-4);
@@ -141,6 +167,6 @@
   .missedNote {
     margin: 0 0 var(--space-2);
     font: var(--font-footnote);
-    color: var(--color-text-faint);
+    color: var(--color-text-muted);
   }
 </style>

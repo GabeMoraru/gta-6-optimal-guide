@@ -80,8 +80,9 @@
     align-self: stretch;
     width: 58px;
     margin: calc(var(--space-3) * -1) 0;
-    font: 900 34px/1 var(--font-family-display);
-    color: color-mix(in srgb, var(--ink) 70%, var(--color-background));
+    font: 900 var(--font-size-display-2xl) / 1 var(--font-family-display);
+    /* full ink on its 14% tint: every chapter ink clears 4:1 (large text needs 3:1); current inverts to a solid block */
+    color: var(--ink);
     background: color-mix(in srgb, var(--ink) 14%, var(--color-surface));
     transition:
       background-color var(--duration-base) var(--ease-out),
@@ -99,7 +100,7 @@
   }
   .name {
     font: var(--font-title);
-    font-size: 22px;
+    font-size: var(--font-size-display-l);
     letter-spacing: var(--tracking-display);
     text-transform: uppercase;
     overflow: hidden;
@@ -115,14 +116,14 @@
   }
   .here {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     font: var(--font-caption);
     color: var(--color-on-accent);
     background: var(--color-accent);
   }
   .behindTag {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     font: var(--font-caption);
     color: var(--color-text-muted);
     box-shadow: inset 0 0 0 1px var(--color-line-strong);

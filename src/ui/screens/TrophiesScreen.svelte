@@ -38,14 +38,14 @@
           {section.earned}/{section.trophies.length}
         </span>
       </h2>
-      <div class="rows ticket">
+      <div class="ticket">
         {#each section.trophies as trophy (trophy.id)}
           <div class="rowWrap" in:rise><TrophyRow {trophy} /></div>
         {/each}
       </div>
     </section>
   {:else}
-    <p class="quiet" in:rise>No trophy matches “{query}”.</p>
+    <p class="quiet" in:rise>Nothing matches “{query}”.</p>
   {/each}
 </Screen>
 
@@ -53,7 +53,7 @@
   .inkDot {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--radius-2xs);
     align-self: center;
     background: var(--tier-ink);
     rotate: 45deg;
@@ -63,9 +63,6 @@
   }
   .sectionLabel .count {
     color: var(--color-text-muted);
-  }
-  .rows {
-    border-radius: var(--radius-large);
   }
   .rowWrap + .rowWrap {
     box-shadow: inset 0 0.5px 0 var(--color-line);

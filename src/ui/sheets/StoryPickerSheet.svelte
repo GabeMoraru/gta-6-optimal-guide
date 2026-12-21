@@ -25,7 +25,7 @@
   const scrollToCurrent = (list: HTMLElement) => centerInScroller(list.querySelector('[aria-current="step"]'));
 </script>
 
-<p class="note">Steps before it count as behind you; tick them done any time.</p>
+<p class="note">Pick the mission you’re on. Steps before it count as behind you; tick them done any time.</p>
 
 <div {@attach scrollToCurrent}>
   {#each chapters as { chapter, steps } (chapter.key)}

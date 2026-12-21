@@ -82,7 +82,7 @@
     width: 10px;
     height: 10px;
     margin: 0 1px;
-    border-radius: 2px;
+    border-radius: var(--radius-2xs);
     transform: rotate(45deg);
     background: var(--foil-mid);
   }

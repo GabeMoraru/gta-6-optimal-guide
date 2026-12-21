@@ -5,20 +5,34 @@
   import {chapterInk} from './chapterInk.ts';
   import {progressDocument, setStepDone} from '../../app/progress.svelte.ts';
   import {haptic} from '../../kit/haptics.ts';
-  import {animate, arrive, DURATION, EASE, reducedMotion} from '../../kit/motion.ts';
+  import {arrive, DURATION, EASE, reducedMotion} from '../../kit/motion.ts';
   import {tick} from 'svelte';
   import type {TransitionConfig} from 'svelte/transition';
-  import {STEPS, areaNameOf, chapterOfGroup, isTimed, type Step} from '../../model/guide.ts';
-  import {missStateOf} from '../../model/story.ts';
+  import {
+    STEPS,
+    WHO_CHIP,
+    areaNameOf,
+    chapterOfGroup,
+    groupNameBeside,
+    isTimed,
+    shortTitle,
+    type Step,
+  } from '../../model/guide.ts';
+  import {missHeadline, missStateOf, openMissablesBefore} from '../../model/story.ts';
+  import TearStrip from './TearStrip.svelte';
   import {toBullets} from '../../model/text.ts';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
-  import {openStepFromTitle} from './transitionNames.ts';
+  import {stampLands} from './stampLands.ts';
+  import {openStepFromTitle, takeKeepGoingName} from './transitionNames.ts';
 
   let {step}: {step: Step} = $props();
   const chapter = $derived(chapterOfGroup(step.g));
+  const groupName = $derived(groupNameBeside(step.group, chapter.title, shortTitle(step)));
   const firstStop = $derived(toBullets(step.where).items[0] ?? areaNameOf(step) ?? '');
   const miss = $derived(missStateOf(progressDocument.value, step));
+  // a point of no return with missables still open: Mark done is torn off, not tapped
+  const stillOpenBefore = $derived(openMissablesBefore(progressDocument.value, step).length);
   let stack: HTMLElement;
   let stamping = false;
   // Mark done taps that land while a stamp is still flying: each stamps the next ticket in turn
@@ -37,23 +51,7 @@
     stamping = true;
     haptic();
     const ticket = currentTicket()!;
-    const stamp = ticket.querySelector('.stamp')!;
-    const slam = reducedMotion.matches
-      ? stamp.animate([{opacity: 0}, {opacity: 1}], {duration: DURATION.fast, fill: 'forwards'})
-      : stamp.animate(
-          [
-            {opacity: 0, transform: 'rotate(-14deg) scale(2.4)'},
-            {opacity: 1, transform: 'rotate(-11deg) scale(0.94)', offset: 0.7},
-            {opacity: 1, transform: 'rotate(-12deg) scale(1)'},
-          ],
-          {duration: DURATION.fast, easing: EASE.in, fill: 'forwards'},
-        );
-    await slam.finished;
-    await animate(
-      ticket,
-      [{transform: 'none'}, {transform: 'translateY(3px) scale(0.985)', offset: 0.35}, {transform: 'none'}],
-      {duration: DURATION.fast, easing: EASE.out},
-    )?.finished;
+    await stampLands(ticket.querySelector('.stamp')!, ticket, -12);
     arrival = undefined;
     setStepDone(step, true);
     stamping = false;
@@ -104,13 +102,14 @@
       style:--ink={chapterInk(chapter.number)}
       data-step={step.id}
       {@attach riseIntoPlace}
+      {@attach takeKeepGoingName}
       out:tearAway
     >
-      <span class="stamp" aria-hidden="true">Done</span>
+      <span class="stamp stampInk" aria-hidden="true">Done</span>
       <header class="band guilloche">
         <span class="bandText">
           <span class="chapter">{chapter.title}</span>
-          <span class="group">Up next{step.group.name === chapter.title ? '' : ' · ' + step.group.name}</span>
+          <span class="groupName">Up next{groupName ? ' · ' + groupName : ''}</span>
         </span>
         <span class="serial">No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span></span>
       </header>
@@ -119,7 +118,7 @@
           <Rich text={step.t} ownerId={step.id} emphasis={false} />
         </h2>
         <span class="facts">
-          <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
+          <span class={['who', step.who]}>{WHO_CHIP[step.who]}</span>
           {#if firstStop}<span class="where">
               <Icon name="pin" /><span class="whereText"><Rich text={firstStop} ownerId={step.id} /></span>
             </span>{/if}
@@ -127,14 +126,23 @@
         {#if miss && miss.kind !== 'done' && miss.kind !== 'missed'}
           <span class="missLine">
             <Icon name={isTimed(step) ? 'clock' : 'warning'} />
-            {miss.kind === 'this-mission' ? 'Missable during this mission' : 'Missable: do it now'}
+            <span class="missText">
+              {#if missHeadline(step)}<Rich text={missHeadline(step)} ownerId={step.id} />{:else}{miss.kind ===
+                'this-mission'
+                  ? 'Missable during this mission'
+                  : 'Missable: do it now'}{/if}
+            </span>
           </span>
         {/if}
       </button>
       <div class="actions">
-        <button class="button primary markDone" id="markUpNextDone" onclick={stampDone}>
-          <Icon name="check" />Mark done
-        </button>
+        {#if stillOpenBefore}
+          <TearStrip id="markUpNextDone" openCount={stillOpenBefore} onTorn={stampDone} />
+        {:else}
+          <button class="button primary markDone" id="markUpNextDone" onclick={stampDone}>
+            <Icon name="check" />Mark done
+          </button>
+        {/if}
         <button
           class="button details"
           id="openUpNext"
@@ -165,12 +173,8 @@
     top: 52px;
     z-index: 2;
     padding: 4px 14px;
-    border: 3px double var(--color-success);
-    border-radius: 8px;
-    font: 900 34px/1 var(--font-family-display);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-success);
+    font-size: var(--font-size-display-2xl);
+    line-height: 1;
     opacity: 0;
     pointer-events: none;
     mask-image: repeating-radial-gradient(circle at 30% 40%, black 0 2px, rgb(0 0 0 / 0.78) 2px 3px);
@@ -185,7 +189,7 @@
     color: var(--color-text);
   }
   .chapter {
-    font: 800 15px/1 var(--font-family-display);
+    font: var(--font-serial);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     overflow: hidden;
@@ -209,7 +213,7 @@
     gap: 3px;
     min-width: 0;
   }
-  .group {
+  .groupName {
     font: var(--font-footnote);
     color: color-mix(in srgb, var(--color-text) 80%, var(--ink));
     overflow: hidden;
@@ -251,17 +255,27 @@
     height: 16px;
     flex: none;
   }
+  /* what closes, in its own words: one glance, two lines at most */
   .missLine {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
     font: var(--font-headline);
-    font-size: 15px;
+    font-size: var(--font-size-callout);
     color: var(--color-missable);
   }
   .missLine :global(svg) {
+    flex: none;
     width: 18px;
     height: 18px;
+    margin-top: 1px;
+  }
+  .missText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
   .actions {
     display: flex;

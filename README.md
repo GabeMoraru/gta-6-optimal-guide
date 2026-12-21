@@ -31,8 +31,10 @@ npm run check                    # ESLint, Prettier, svelte-check, production bu
 npm test                         # every test/*.js; one: node test/taps.js
 npm run test:quick               # all but the two tap crawlers
 npm run assets                   # icons and launch screens from brand/icon.svg and app.config.ts
+npm run poster-tiles             # the map poster's WebP tiles from brand/leonida-map.jpg (needs cwebp)
 npm run create-app -- --help     # turn a copy of the base into a new app
 npm run sync-base                # pull the base's latest kit, tests and CI into an app
+python3 scripts/streetviews.py   # map pins + street-view crops for its PLAN steps (--plan, --verify; needs cwebp)
 ```
 
 | Path                            | What                                                                        |
@@ -44,7 +46,7 @@ npm run sync-base                # pull the base's latest kit, tests and CI into
 | `src/ui/`                       | `screens/`, `sheets/`, `parts/`, `scenes/`                                  |
 | `src/kit/`                      | the base: navigation, sheets, motion, stage, saves, backend, offline, guide |
 | `src/styles/`                   | the look: `theme.css` tokens, `components.css`                              |
-| `brand/`, `public/`             | icon art; generated icons, launch screens, the service worker               |
+| `brand/`, `public/`             | icon art, map poster master; generated icons, launch screens, the worker    |
 | `scripts/`                      | shell plugin, assets, create-app, sync-base, parallel check                 |
 | `test/`                         | Playwright and Node suites; `support/` harness, scenes, CI groups           |
 

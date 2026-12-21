@@ -18,7 +18,18 @@ export function loadSaved<Value>(key: string): Value | null {
 }
 
 let warnedThatSavingFails = false;
+let askedForPersistentStorage = false;
+/** once, on the first save: asks the browser not to evict saves under storage pressure (a no-op where unsupported) */
+function askForPersistentStorageOnce() {
+  if (askedForPersistentStorage) return;
+  askedForPersistentStorage = true;
+  void navigator.storage
+    ?.persist?.()
+    .catch((error: unknown) => console.error('Could not ask for lasting storage', error));
+}
+
 export function save(key: string, value: unknown) {
+  askForPersistentStorageOnce();
   try {
     if (value === null || value === undefined) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));

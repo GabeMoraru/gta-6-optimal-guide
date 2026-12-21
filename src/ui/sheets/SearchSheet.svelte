@@ -196,8 +196,8 @@
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
-    border-radius: 11px;
-    font-size: 13px;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-footnote);
     color: var(--color-on-accent);
     background: var(--color-accent);
     box-shadow: 0 0 0 2px var(--color-surface);

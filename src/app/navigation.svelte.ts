@@ -30,11 +30,14 @@ export const tabs = $state({current: 'route' as TabName});
 export function showTab(tab: TabName, focus: {focusStepId?: string; focusCollectibleId?: string} = {}) {
   const focused = !!(focus.focusStepId || focus.focusCollectibleId);
   if (tab === tabs.current && navigator.depth > 1 && !focused) return navigator.popToHome();
+  resetToTab(tab, focus);
+}
+/** a tab's root screen in place of the whole stack, cross-faded (the celebration's Keep going: Route, never a slide) */
+export const resetToTab = (tab: TabName, focus: {focusStepId?: string; focusCollectibleId?: string} = {}) =>
   viewTransition('fade', () => {
     tabs.current = tab;
     navigator.resetTo({screen: 'tab', tab, ...focus});
   });
-}
 /** the map tab, flown to a step's pin */
 export const showStepOnMap = (stepId: string) => showTab('map', {focusStepId: stepId});
 /** the map tab, flown to a collectible (its set's layer turned on) */

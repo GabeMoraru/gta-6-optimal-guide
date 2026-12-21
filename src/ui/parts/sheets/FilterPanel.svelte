@@ -7,6 +7,7 @@
   import {activeFilterCount, noFilters} from '../../../model/search.ts';
   import type {StepType} from '../../../model/types.ts';
   import Switch from './Switch.svelte';
+  import {radioGroupKeys} from '../radioGroupKeys.ts';
 
   const preferences = $derived(preferencesDocument.value);
   const STEP_TYPE_KEYS = Object.keys(STEP_TYPES) as StepType[];
@@ -45,7 +46,7 @@
   </div>
 
   <p class="groupLabel">Playing as</p>
-  <div class="segmented whoChoice" role="radiogroup" aria-label="Playing as">
+  <div class="segmented whoChoice" role="radiogroup" {@attach radioGroupKeys} aria-label="Playing as">
     {#each WHO_OPTIONS as [who, label] (who)}
       <button
         role="radio"
@@ -102,7 +103,7 @@
     display: flex;
     justify-content: flex-start;
     gap: var(--space-3);
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-4);
     border-radius: var(--radius-small);
     font: var(--font-callout);
     color: var(--color-text);
@@ -115,7 +116,7 @@
     flex: none;
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
   }
   .whoChoice {
     margin-bottom: var(--space-4);

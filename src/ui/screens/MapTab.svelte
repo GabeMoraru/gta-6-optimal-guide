@@ -1,7 +1,10 @@
 <!-- The Map tab: the Leonida poster, full bleed, with the route's pins in chapter ink (the current mission alone in
      sun yellow), collectible layers as silver diamonds, clusters that open by zooming or as a list, and a ticket for
-     the tapped pin above the tab bar. "Show on map" anywhere in the app lands here with a focus: the camera flies
-     there (zoom out, glide, zoom in) and the ink drops on the pin. Two quiet buttons: the current mission, layers. -->
+     the tapped pin above the tab bar. Opening the map flies to Up next (the first look, or when Up next has changed
+     since the last) and inks the way ahead: a line through the route's next pins up to the point of no return, every
+     other route pin faint. "Show on map" anywhere in the app lands here with a focus: the camera flies there (zoom
+     out, glide, zoom in) and the ink drops on the pin. Two quiet buttons: Up next (the whole map, once there), and
+     layers. -->
 <script lang="ts">
   import {mapMemory} from '../parts/map/mapMemory.ts';
   import {chapterInk} from '../parts/chapterInk.ts';
@@ -12,6 +15,8 @@
   import {toast} from '../../kit/toasts.svelte.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {STEPS, STEP_BY_ID, chapterOfGroup, pointOf, stepById, stepsOfChapter, type Step} from '../../model/guide.ts';
+  import {toPosterPixels, type Camera} from '../../model/map.ts';
+  import {wayAheadOf} from '../../model/wayAhead.ts';
   import {
     cameraCentredOn,
     cameraForArea,
@@ -31,6 +36,7 @@
   import MapLayersPanel from '../parts/map/MapLayersPanel.svelte';
   import MapPin from '../parts/map/MapPin.svelte';
   import MapStepCard from '../parts/map/MapStepCard.svelte';
+  import MapWayAhead from '../parts/map/MapWayAhead.svelte';
   import PosterMap from '../parts/map/PosterMap.svelte';
 
   let {focusStepId, focusCollectibleId}: {focusStepId?: string; focusCollectibleId?: string} = $props();
@@ -38,6 +44,12 @@
   /** about how tall a pin's card is: a flight lands its pin in the middle of the map left above it */
   const CARD_HEIGHT_ESTIMATE_PX = 210;
   const COLLECTIBLE_MAP_WIDTHS = 8;
+  /** the line runs through this many of the way's pins (the next stretch, not the whole chapter: a scribble); they
+      never fold into clusters */
+  const WAY_LINE_STOPS = 6;
+  /** the opening flight centres Up next and tries to fit this many stops, zoomed in at least this far */
+  const WAY_STOPS_FRAMED = 3;
+  const WAY_MIN_MAP_WIDTHS = 2;
   const STEPS_WITH_PINS = STEPS.filter((step) => pointOf(step)).length;
 
   let posterMap = $state<ReturnType<typeof PosterMap>>();
@@ -51,11 +63,30 @@
   let ready = false;
   // read before the map's first settle overwrites it
   const cameraToRestore = mapMemory.camera;
+  /** the way's line is on the map; `wayInked` draws it in (after the flight to Up next) */
+  let wayShown = $state(false);
+  let wayInked = $state(false);
+  // the locate button turns into "the whole map" while the camera rests where it flew to Up next
+  let upNextCamera = $state<Camera | null>(null);
+  let settledCamera = $state<Camera | null>(null);
 
   const currentStep = $derived(currentStoryStep());
+  const wayAhead = $derived(wayAheadOf(progressDocument.value));
+  const wayStepIds = $derived(new Set(wayAhead.steps.map((step) => step.id)));
+  const wayLineStops = $derived(wayAhead.steps.slice(0, WAY_LINE_STOPS));
   const selectedStepId = $derived(selectedKey?.startsWith('step:') ? selectedKey.slice(5) : null);
   const routeMarks = $derived(
-    stepMarks(STEPS, progressDocument.value, preferencesDocument.value, [currentStep.id, selectedStepId]),
+    stepMarks(STEPS, progressDocument.value, preferencesDocument.value, [
+      ...wayLineStops.map((step) => step.id),
+      selectedStepId,
+    ]),
+  );
+  const upNextMark = $derived(routeMarks.find((mark) => mark.state === 'current') ?? null);
+  const showingUpNext = $derived(
+    !!upNextCamera &&
+      !!settledCamera &&
+      Math.abs(upNextCamera.x - settledCamera.x) + Math.abs(upNextCamera.y - settledCamera.y) < 2 &&
+      Math.abs(upNextCamera.scale / settledCamera.scale - 1) < 0.01,
   );
   const itemMarks = $derived(
     lazyData.collectibles
@@ -83,6 +114,10 @@
   });
 
   const inkOf = (mark: MapMark) => (mark.kind === 'collectible' ? 'var(--foil-mid)' : chapterInk(mark.chapter));
+  const isOffTheWay = (mark: MapMark) =>
+    mark.kind === 'step' && mark.state !== 'current' && mark.key !== selectedKey && !wayStepIds.has(mark.id);
+  const faintOf = (cluster: MapCluster) =>
+    preferencesDocument.value.mapFadeOffWayAhead && cluster.marks.every(isOffTheWay);
   const stepMapWidths = (step: Step) => step.zoom ?? (step.position?.pos ? 5 : 2.6);
 
   function chapterCamera() {
@@ -101,6 +136,24 @@
       cameraCentredOn(mark.at, scaleForMapWidths(mapWidths, width), width, screenY),
     );
     if (landed) landedKey = mark.key;
+    return landed;
+  }
+  /** the opening move: fly to Up next (centred, zoomed to show the next stops if they are near), then ink the way */
+  async function flyToWayAhead() {
+    const points = wayLineStops.slice(0, WAY_STOPS_FRAMED).map((step) => pointOf(step)!);
+    if (!points.length) return void posterMap!.flyTo(chapterCamera());
+    const {width, height, safeTop, safeBottom} = posterMap!.viewportSize();
+    const framing = cameraForArea(points, width, height, height - safeTop - safeBottom);
+    const scale = Math.max(framing.scale, scaleForMapWidths(WAY_MIN_MAP_WIDTHS, width));
+    const target = cameraCentredOn(toPosterPixels(points[0]), scale, width, (safeTop + height - safeBottom) / 2);
+    wayShown = false;
+    const landed = await posterMap!.flyTo(target);
+    if (landed) {
+      upNextCamera = posterMap!.currentCamera();
+      if (upNextMark) landedKey = upNextMark.key;
+    }
+    wayInked = landed;
+    wayShown = true;
   }
   /** a tapped pin the card would cover slides up into view */
   function keepClearOfCard(mark: MapMark) {
@@ -158,20 +211,31 @@
     select(mark);
     void flyToMark(mark, COLLECTIBLE_MAP_WIDTHS);
   }
-  function locateCurrentMission() {
-    const mark = routeMarks.find((each) => each.id === currentStep.id);
-    if (!mark) return void posterMap!.flyTo(chapterCamera());
-    select(mark);
-    void flyToMark(mark, stepMapWidths(currentStep));
+  /** the locate button: to Up next with its card; once there, out to the whole map (a one-finger zoom out) */
+  async function locateUpNext() {
+    if (showingUpNext) {
+      closeDrawer();
+      return void posterMap!.flyTo(posterMap!.fitCamera());
+    }
+    if (!upNextMark) return void posterMap!.flyTo(chapterCamera());
+    select(upNextMark);
+    if (await flyToMark(upNextMark, stepMapWidths(stepById(upNextMark.id)))) upNextCamera = posterMap!.currentCamera();
   }
 
   function placeCamera() {
     ready = true;
+    const upNextStepId = wayAhead.steps[0]?.id ?? null;
+    const upNextChanged = mapMemory.upNextStepId !== null && mapMemory.upNextStepId !== upNextStepId;
+    mapMemory.upNextStepId = upNextStepId;
+    if (focusStepId || focusCollectibleId) wayShown = true;
     if (focusStepId) return focusStep(focusStepId);
     if (focusCollectibleId) return void focusCollectible(focusCollectibleId);
-    if (cameraToRestore) return posterMap!.jumpTo(cameraToRestore);
-    // the first look: the whole printed map, then a gentle glide to the current chapter's part of it
-    void posterMap!.flyTo(chapterCamera());
+    if (cameraToRestore) {
+      posterMap!.jumpTo(cameraToRestore);
+      if (!upNextChanged) return void (wayShown = true);
+    }
+    // the first look (from the whole printed map), or a new Up next since the last: fly there and ink the way
+    void flyToWayAhead();
   }
   // a new focus while the map is already showing
   $effect(() => {
@@ -191,15 +255,27 @@
     bind:this={posterMap}
     {marks}
     onready={placeCamera}
-    onsettle={(camera) => (mapMemory.camera = camera)}
+    onsettle={(camera) => (mapMemory.camera = settledCamera = camera)}
     onbackgroundtap={closeDrawer}
   >
+    {#snippet overlay(layoutScale)}
+      {#if wayShown}
+        <MapWayAhead
+          points={wayLineStops.map((step) => toPosterPixels(pointOf(step)!))}
+          {layoutScale}
+          ink={chapterInk(wayAhead.steps[0]?.chapter)}
+          pointOfNoReturn={wayAhead.pointOfNoReturn && toPosterPixels(pointOf(wayAhead.pointOfNoReturn)!)}
+          drawn={wayInked}
+        />
+      {/if}
+    {/snippet}
     {#snippet pin(cluster, tappable)}
       <MapPin
         {cluster}
         {tappable}
         selected={cluster.key === selectedKey}
         landed={cluster.key === landedKey}
+        faint={faintOf(cluster)}
         ink={inkOf(cluster.marks[0])}
         onpick={pick}
       />
@@ -207,17 +283,24 @@
   </PosterMap>
 
   {#if filtering}
-    <button class="filtersOn" id="mapFiltersOn" onclick={() => (drawer = 'layers')} in:popIn out:popOut>
+    <button class="floating filtersOn" id="mapFiltersOn" onclick={() => (drawer = 'layers')} in:popIn out:popOut>
       <Icon name="filter" />Filters on<span class="serial">{routeMarks.length} of {STEPS_WITH_PINS}</span>
     </button>
   {/if}
 
   <div class="fabs" style:--lift="{drawerHeight ? drawerHeight + 8 : 0}px">
-    <button class="fab" id="mapLocate" aria-label="Show the current mission" onclick={locateCurrentMission}>
-      <Icon name="locate" />
+    <button
+      class="floating fab"
+      id="mapLocate"
+      aria-label={showingUpNext ? 'Show the whole map' : 'Show Up next'}
+      onclick={locateUpNext}
+    >
+      {#key showingUpNext}
+        <span class="fabIcon" in:popIn out:popOut><Icon name={showingUpNext ? 'map' : 'locate'} /></span>
+      {/key}
     </button>
     <button
-      class={['fab', drawer === 'layers' && 'open']}
+      class={['floating', 'fab', drawer === 'layers' && 'open']}
       id="mapLayersButton"
       aria-label="Layers"
       aria-expanded={drawer === 'layers'}
@@ -255,15 +338,23 @@
     gap: var(--space-2);
     min-height: var(--tap-min);
     padding: 0 var(--space-4) 0 var(--space-3);
-    border: 0;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font: var(--font-callout);
     font-weight: 600;
+  }
+  /* the map's floating controls: solid raised stock, not glass (the tab bar is the one glass surface, and a blur over
+     a panning map re-renders every frame) */
+  .floating {
+    border: 0;
     color: var(--color-text);
-    background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: var(--color-surface-raised);
     box-shadow: var(--shadow-floating);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .floating:active {
+    background: var(--color-surface-pressed);
   }
   .filtersOn :global(svg) {
     width: 18px;
@@ -286,26 +377,19 @@
   }
   .fab {
     display: grid;
+    grid-template: 1fr / 1fr;
     place-items: center;
     width: 48px;
     height: 48px;
     padding: 0;
-    border: 0;
     border-radius: 50%;
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    box-shadow: var(--shadow-floating);
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
   }
-  .fab:active {
-    background: var(--color-surface-pressed);
+  .fabIcon {
+    grid-area: 1 / 1;
+    display: grid;
   }
   .fab.open {
-    color: var(--color-on-accent);
+    color: var(--color-background);
     background: var(--color-text);
   }
   .drawerSlot {

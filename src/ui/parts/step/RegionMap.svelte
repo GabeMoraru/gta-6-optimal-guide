@@ -3,10 +3,10 @@
      tab is where you pan. -->
 <script lang="ts">
   import type {Step} from '../../../model/guide.ts';
-  import {AREA_RING_RADIUS_PX, POSTER_WIDTH, toPosterPixels} from '../../../model/map.ts';
+  import {AREA_RING_RADIUS_PX, posterTilesIn, toPosterPixels} from '../../../model/map.ts';
   import {regionCameraFor, regionMarksOf} from '../../../model/stepMap.ts';
   import type {Point} from '../../../model/types.ts';
-  import posterUrl from '../../leonida-map.jpg';
+  import PosterTiles from '../map/PosterTiles.svelte';
 
   let {step}: {step: Step} = $props();
   let width = $state(0);
@@ -17,21 +17,24 @@
     const [px, py] = toPosterPixels(point);
     return {left: camera!.x + px * camera!.scale + 'px', top: camera!.y + py * camera!.scale + 'px'};
   };
-  let loaded = $state(false);
+  // only the tiles under the crop load (a few MB decoded, not the whole poster's 43)
+  const tiles = $derived(
+    camera
+      ? posterTilesIn(
+          -camera.x / camera.scale,
+          -camera.y / camera.scale,
+          (width - camera.x) / camera.scale,
+          (height - camera.y) / camera.scale,
+        )
+      : [],
+  );
 </script>
 
 <div class="region" bind:clientWidth={width}>
   {#if camera}
-    <img
-      class={[loaded && 'loaded']}
-      src={posterUrl}
-      alt="Map of Leonida around {step.t}"
-      draggable="false"
-      decoding="async"
-      style:width="{POSTER_WIDTH}px"
-      style:transform="translate({camera.x}px, {camera.y}px) scale({camera.scale})"
-      onload={() => (loaded = true)}
-    />
+    <div class="poster" style:transform="translate({camera.x}px, {camera.y}px) scale({camera.scale})">
+      <PosterTiles label="Map of Leonida around {step.t}" {tiles} />
+    </div>
     <div class="marks" aria-hidden="true">
       {#if marks.ring}
         <span
@@ -60,19 +63,12 @@
     overflow: hidden;
     background: var(--color-surface-raised);
   }
-  img {
+  .poster {
     position: absolute;
     left: 0;
     top: 0;
-    max-width: none;
     transform-origin: 0 0;
-    opacity: 0;
-    -webkit-user-drag: none;
     filter: brightness(0.85);
-    transition: opacity var(--duration-base) var(--ease-out);
-  }
-  img.loaded {
-    opacity: 1;
   }
   .marks {
     position: absolute;
@@ -97,8 +93,8 @@
     height: 12px;
     padding: 0 3px;
     transform: translate(-50%, -50%);
-    border-radius: 999px;
-    font: 800 12px/1 var(--font-family-display);
+    border-radius: var(--radius-pill);
+    font: 800 var(--font-size-display-xs) / 1 var(--font-family-display);
     color: var(--color-text);
     background: var(--color-background);
     box-shadow: 0 0 0 2px var(--color-text);

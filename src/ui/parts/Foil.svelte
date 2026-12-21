@@ -16,6 +16,8 @@
   const revealed = $derived(isRevealed(spoilerKey));
   /** this instance was just scratched: its words already showed through, only the ink settles */
   let justRevealed = false;
+  /** revealed with Enter/Space: focus stays on the words (the foil that had it is gone) */
+  let revealedByKeyboard = false;
   let scratch: ReturnType<typeof createFoilScratch> | null = null;
 
   function finish() {
@@ -64,12 +66,18 @@
   function onKeydown(event: KeyboardEvent) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
+    revealedByKeyboard = true;
     scratch?.sweep();
+  }
+  function keepKeyboardFocus(revealedText: HTMLElement) {
+    if (!revealedByKeyboard) return;
+    revealedText.tabIndex = -1;
+    revealedText.focus({preventScroll: true});
   }
 </script>
 
 {#if revealed}
-  <span class="revealed" in:develop>{text}</span>
+  <span class="revealed" in:develop {@attach keepKeyboardFocus}>{text}</span>
 {:else}
   <span
     class="foilWrap"
@@ -90,7 +98,7 @@
     padding: 13px 3px;
     margin: 0 -3px;
     background-clip: content-box;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     /* the canvas paints the foil; until it does (or with no canvas) a flat silver stands in */
     background: var(--foil-mid);
     box-decoration-break: clone;
@@ -111,10 +119,11 @@
     touch-action: pan-y;
   }
   .revealed {
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    outline-offset: 3px;
   }
   /* under the foil being scratched the words show through, blurred; a sweep or the last flakes sharpen them */
   .foilWrap:global([data-uncover]) .hiddenText {

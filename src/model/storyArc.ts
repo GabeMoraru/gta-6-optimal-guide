@@ -17,14 +17,17 @@ export interface Character {
   role: string;
 }
 export interface Endings {
-  summary: string;
+  /** spoiler-safe facts about the endings, one bullet each */
+  summary: string[];
   decidedBy: string[];
+  /** who says what, and where they disagree: shown under Sources, not in the rules */
+  sourceNotes: string[];
   spoiler: string;
 }
 export const STORY_CHAPTERS = storyData.chapters as StoryChapter[];
 export const CHARACTERS = storyData.characters as Character[];
-export const ENDINGS = storyData.endings;
-export const STORY_POINTS_OF_NO_RETURN = storyData.pointsOfNoReturn as {beforeMission: string; whatYouLose: string}[];
+export const ENDINGS: Endings = storyData.endings;
+export const STORY_POINTS_OF_NO_RETURN = storyData.pointsOfNoReturn as {beforeMission: string; whatYouLose: string[]}[];
 export const STORY_SOURCES = storyData.sources;
 export const chapterTitle = (chapterNumber: number) =>
   STORY_CHAPTERS.find((chapter) => chapter.n === chapterNumber)?.title ?? null;

@@ -1,11 +1,11 @@
 <!-- The Route tab, the app's first screen: welcome back, the next ticket, the missables before the next point of no
      return, a session planner, and the chapter stubs. -->
 <script lang="ts">
-  import {currentStoryStep, previousSessionAt, progressDocument} from '../../app/progress.svelte.ts';
+  import {previousSessionAt, progressDocument} from '../../app/progress.svelte.ts';
   import {pulse, rise} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {shortTitle} from '../../model/guide.ts';
-  import {nextPointOfNoReturn, nextUp, urgentMissables} from '../../model/story.ts';
+  import {lastFinishedStep, nextPointOfNoReturn, nextUp, urgentMissables} from '../../model/story.ts';
   import ChapterStubs from '../parts/ChapterStubs.svelte';
   import Icon from '../parts/Icon.svelte';
   import UpNextTicket from '../parts/UpNextTicket.svelte';
@@ -26,6 +26,8 @@
     previousSessionAt && Date.now() - previousSessionAt > SIX_HOURS_MS
       ? new Date(previousSessionAt).toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'})
       : null;
+  // read once at launch: the step that ends the last session, not the one just ticked off below
+  const finishedLastTime = lastFinishedStep(progressDocument.value);
 </script>
 
 <Screen id="route" title="Leonida Route" largeTitle>
@@ -43,7 +45,8 @@
   <div class="column" {@attach glideOnReflow}>
     {#if welcomeBack}
       <p class="welcome" in:rise>
-        Welcome back. Last played {welcomeBack}; you're on <strong>{shortTitle(currentStoryStep())}</strong>.
+        Welcome back. {#if finishedLastTime}Last time ({welcomeBack}) you finished
+          <strong>{shortTitle(finishedLastTime)}</strong>.{:else}Last played {welcomeBack}.{/if}
       </p>
     {/if}
 
@@ -90,7 +93,11 @@
     color: var(--color-text);
   }
   .finished {
+    margin-bottom: var(--space-3);
     padding: var(--space-5);
+  }
+  .finished p {
+    margin: 0;
   }
   .finished h2 {
     margin: 0 0 var(--space-2);
@@ -124,7 +131,7 @@
   .missables .count {
     min-width: 2ch;
     text-align: center;
-    font: 900 40px/1 var(--font-family-display);
+    font: 900 var(--font-size-display-3xl) / 1 var(--font-family-display);
   }
   .text {
     flex: 1;

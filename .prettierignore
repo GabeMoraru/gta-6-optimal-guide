@@ -6,3 +6,5 @@ public/
 test-results/
 src/model/data/
 .impeccable/
+# written by impeccable design-compact; Prettier re-nests its lists
+DESIGN.md

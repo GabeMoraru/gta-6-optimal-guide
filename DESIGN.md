@@ -164,7 +164,6 @@ components:
 # Design System: Leonida Route
 
 <!-- impeccable:design-map -->
-
 Name: Leonida Route
 Colors: primary: sun-yellow #ffd23f; secondary: flamingo-coral #ff6b5e; tertiary: jason-orange #ff9a3c; neutral: stock #0a1214; primary: on-sun-yellow #1d1600; secondary: lime #a6e34b (+19 more in the sidecar)
 Fonts: Big Shoulders Display (large-title, ticket, title, serial, display-5xl, display-4xl, display-2xl, display-l, display-m, display-xs); -apple-system (headline, body, callout, footnote, caption)
@@ -173,25 +172,24 @@ Spacing: space-1 4px, space-2 8px, space-3 12px, space-4 16px, space-5 20px, spa
 Radius: 2xs 2px, xs 4px, small 8px, medium 12px, large 18px, sheet 28px, pill 999px
 North Star: "The Scratch-off Ticket Book"
 Rules:
-
-- The One Job Rule. Each process ink means one thing; a color used for decoration where it does not carry its meaning
+- The One Job Rule. Each process ink means one thing; a color used for decoration where it does not carry its meaning is wrong.
 - The Full Ink Rule. Only the current step and the one main action print in full ink; other rows stay in muted print.
 - The Foil Rule. Silver foil appears only over something hidden; never as a decorative metallic.
-  Don't:
+Don't:
 - Don't use foil, or a metallic gradient, over anything that is not hidden.
 - Don't give an ink a second job (coral for decoration, yellow for a secondary action).
 - Don't print resting rows in full ink; only the current step gets it.
 - Don't blur spoilers instead of foiling them; blur only shows while foil is clearing.
 - Don't set reading text in the display face.
-  Do:
+Do:
 - Do read every color, radius, shadow and curve from `theme.css`; set a chapter's ink through `chapterInk`.
 - Do keep one sun-yellow action per view.
 - Do set ticket titles in display type, upper case, balanced; counts and step numbers in serial numerals.
 - Do commit chapter color at region scale (stub, band), flat.
 - Do keep every interactive target at 44px or more and use `:active`, never hover.
-  Components (23): Buttons, Ticket, Stamp, Who chip, Tag, Check, Grouped lists, Fields, Segmented, Bullets, Meter, Foil, Done bar, Tear strip, Way ahead, Map key, Primary Button, Button, Who Chip, Field, Done Bar, Tear Strip, Map Key
-  Map: src/styles/theme.css
-  Map: test/conventions.js
-  Map: src/styles/components.css
-  Map: app.config.ts
-  Full: .impeccable/design-full.md (read a section when you need its detail)
+Components (23): Buttons, Ticket, Stamp, Who chip, Tag, Check, Grouped lists, Fields, Segmented, Bullets, Meter, Foil, Done bar, Tear strip, Way ahead, Map key, Primary Button, Button, Who Chip, Field, Done Bar, Tear Strip, Map Key
+Map: src/styles/theme.css
+Map: test/conventions.js
+Map: src/styles/components.css
+Map: app.config.ts
+Full: .impeccable/design-full.md (read a section when you need its detail)

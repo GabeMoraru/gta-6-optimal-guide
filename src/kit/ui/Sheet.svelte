@@ -47,23 +47,21 @@
   }
   $effect(() => registerClose(close));
 
-  // a modal: focus moves to the title, the rest of the page (a sheet beneath too) goes inert, and on close focus
-  // returns to whatever opened it. Toasts (role=status) stay live: their action may answer what the sheet did.
+  // read before the content shows: a field in it may take the focus as it appears
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  // a modal: focus moves to the title (or stays in a field of the sheet that took it), the rest of the page (a sheet
+  // beneath too) goes inert, and on close focus returns to whatever opened it
   function holdFocusWhileOpen(sheetNode: HTMLElement) {
     const layer = sheetNode.parentElement;
     if (!layer) throw new Error('A sheet must be rendered inside an element');
     const ownDim = sheetNode.previousElementSibling;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const madeInert = [...layer.children].filter(
       (sibling): sibling is HTMLElement =>
-        sibling instanceof HTMLElement &&
-        sibling !== sheetNode &&
-        sibling !== ownDim &&
-        !sibling.inert &&
-        sibling.getAttribute('role') !== 'status',
+        sibling instanceof HTMLElement && sibling !== sheetNode && sibling !== ownDim && !sibling.inert,
     );
     for (const sibling of madeInert) sibling.inert = true;
-    sheetNode.querySelector<HTMLElement>('.head h2')?.focus({preventScroll: true});
+    if (!sheetNode.contains(document.activeElement))
+      sheetNode.querySelector<HTMLElement>('.head h2')?.focus({preventScroll: true});
     return () => {
       for (const sibling of madeInert) sibling.inert = false;
       if (opener?.isConnected) opener.focus({preventScroll: true});
@@ -139,8 +137,8 @@
   }
   .sheet {
     position: fixed;
-    left: var(--safe-left);
-    right: var(--safe-right);
+    left: max(var(--safe-left), var(--app-inline-inset));
+    right: max(var(--safe-right), var(--app-inline-inset));
     bottom: var(--keyboard-inset, 0px);
     z-index: calc(101 + var(--depth) * 2);
     /* each sheet over another leaves a little more of the one beneath showing */

@@ -2,9 +2,8 @@
    marking steps done, moving the story pointer, finding collectibles, earning trophies, balances, scratching spoilers. */
 import {haptic} from '../kit/haptics.ts';
 import {persisted} from '../kit/persisted.svelte.ts';
-import {toast} from '../kit/toasts.svelte.ts';
 import {navigator} from './navigation.svelte.ts';
-import {STEP_BY_ID, shortTitle, stepById, type Step} from '../model/guide.ts';
+import {STEP_BY_ID, stepById, type Step} from '../model/guide.ts';
 import {normalizePreferences, normalizeProgress, readBackup} from '../model/progress.ts';
 import {storyStepAfterDone, storyStepOf} from '../model/story.ts';
 
@@ -18,44 +17,35 @@ const touch = () => (progressDocument.value.lastActiveAt = Date.now());
 export const isStepDone = (stepId: string) => stepId in progressDocument.value.done;
 export const currentStoryStep = () => storyStepOf(progressDocument.value);
 
+/** how marking each step done moved "I'm here", so taking the mark off again moves it back (until the app closes) */
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
+const storyMoves = new Map<string, {fromStepId: string; toStepId: string}>();
+
 /**
- * marks a step done or not done; finishing the current story mission moves "I'm here" to the next one. `onUndo` runs
- * after the toast's Undo restores the marks (e.g. going back to the step the player moved on from). Returns whether the
- * chapter's celebration took over the screen.
+ * marks a step done or not done; finishing the current story mission moves "I'm here" to the next one, and taking that
+ * mark off again moves it back, unless the story has moved on since. Returns whether the chapter's celebration took over
+ * the screen.
  */
-export function setStepDone(
-  step: Step,
-  done: boolean,
-  {offerUndo = true, onUndo}: {offerUndo?: boolean; onUndo?: () => void} = {},
-): boolean {
+export function setStepDone(step: Step, done: boolean): boolean {
   const value = progressDocument.value;
-  const before = {done: value.done[step.id], storyStepId: value.storyStepId};
+  const fromStepId = value.storyStepId;
   if (done) {
     value.done[step.id] = Date.now();
     value.storyStepId = storyStepAfterDone(value, step);
-  } else delete value.done[step.id];
+    if (value.storyStepId !== fromStepId) storyMoves.set(step.id, {fromStepId, toStepId: value.storyStepId});
+  } else {
+    delete value.done[step.id];
+    const move = storyMoves.get(step.id);
+    if (move && move.toStepId === fromStepId) value.storyStepId = move.fromStepId;
+    storyMoves.delete(step.id);
+  }
   touch();
   haptic();
   // finishing a chapter's last mission: the celebration
-  const finishedChapter = stepById(before.storyStepId).chapter;
+  const finishedChapter = stepById(fromStepId).chapter;
   const celebrate = done && finishedChapter != null && (stepById(value.storyStepId).chapter ?? 0) > finishedChapter;
-  // the celebration says what's next itself; marking it not done again is the undo
   if (celebrate) navigator.push({screen: 'chapterDone', chapter: finishedChapter});
-  if (!offerUndo || celebrate) return celebrate;
-  const movedOn = value.storyStepId !== before.storyStepId;
-  toast(
-    done ? (movedOn ? 'Story moves on: ' + shortTitle(stepById(value.storyStepId)) : 'Marked done') : 'Marked not done',
-    {
-      actionLabel: 'Undo',
-      onAction: () => {
-        if (before.done === undefined) delete value.done[step.id];
-        else value.done[step.id] = before.done;
-        value.storyStepId = before.storyStepId;
-        onUndo?.();
-      },
-    },
-  );
-  return false;
+  return celebrate;
 }
 export const toggleStepDone = (step: Step) => setStepDone(step, !isStepDone(step.id));
 
@@ -117,8 +107,9 @@ export const backupText = () =>
     1,
   );
 
-/** replaces progress with a backup (this app's, or the Mac guide's progress.json); throws a readable Error */
-export function restoreBackup(text: string) {
+/** replaces progress with a backup (this app's, or the Mac guide's progress.json); throws a readable Error. Returns how
+    many steps the backup has done, and `undo`, which brings back what it replaced */
+export function restoreBackup(text: string): {stepsDone: number; undo: () => void} {
   const restored = readBackup(text);
   const before = {
     progress: $state.snapshot(progressDocument.value),
@@ -127,12 +118,12 @@ export function restoreBackup(text: string) {
   progressDocument.value = restored.progress;
   preferencesDocument.value = restored.preferences;
   touch();
-  const count = Object.keys(restored.progress.done).length;
-  toast(`Restored: ${count} steps done`, {
-    actionLabel: 'Undo',
-    onAction: () => {
+  storyMoves.clear();
+  return {
+    stepsDone: Object.keys(restored.progress.done).length,
+    undo: () => {
       progressDocument.value = before.progress;
       preferencesDocument.value = before.preferences;
     },
-  });
+  };
 }

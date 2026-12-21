@@ -2,7 +2,7 @@
      Home Screen (its demo, again), and about. -->
 <script lang="ts">
   import appConfig from '../../../app.config.ts';
-  import {account, signInWithGoogle, signOut} from '../../app/account.ts';
+  import {account, signInWithGoogle, signOut, signOutAnyway} from '../../app/account.ts';
   import {
     currentStoryStep,
     preferencesDocument,
@@ -76,6 +76,15 @@
     </ul>
     {#if account.message}
       <p class="message" role="status" in:rise>{account.message}</p>
+    {/if}
+    {#if account.signOutWouldLoseChanges}
+      <ul class="group" in:rise>
+        <li>
+          <button class="groupRow danger" id="signOutAnyway" disabled={account.busy} onclick={signOutAnyway}>
+            Sign out anyway
+          </button>
+        </li>
+      </ul>
     {/if}
   {/if}
 

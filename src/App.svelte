@@ -1,8 +1,7 @@
-<!-- The app shell: the screen on top of the navigator's stack, the tab bar, the open sheets and the toast. -->
+<!-- The app shell: the screen on top of the navigator's stack, the tab bar and the open sheets. -->
 <script lang="ts">
   import {navigator} from './app/navigation.svelte.ts';
   import SheetHost from './kit/ui/SheetHost.svelte';
-  import ToastHost from './kit/ui/ToastHost.svelte';
   import TabBar from './ui/parts/TabBar.svelte';
   import ChapterDoneScreen from './ui/screens/ChapterDoneScreen.svelte';
   import ChapterScreen from './ui/screens/ChapterScreen.svelte';
@@ -42,4 +41,3 @@
 <!-- the celebration is full screen: no tabs -->
 {#if route.screen !== 'chapterDone'}<TabBar />{/if}
 <SheetHost />
-<ToastHost />

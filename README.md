@@ -40,7 +40,7 @@ python3 scripts/streetviews.py   # map pins + street-view crops for its PLAN ste
 | Path                            | What                                                                        |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | `app.config.ts`                 | the app's identity: name, slug, colors, Firebase config                     |
-| `src/main.ts`, `src/App.svelte` | entry and shell (the current screen, sheets, toast)                         |
+| `src/main.ts`, `src/App.svelte` | entry and shell (the current screen, sheets)                                |
 | `src/model/`                    | the app's rules, pure (Node-testable)                                       |
 | `src/app/`                      | state and the changes a tap makes                                           |
 | `src/ui/`                       | `screens/`, `sheets/`, `parts/`, `scenes/`                                  |

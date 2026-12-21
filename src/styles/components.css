@@ -396,11 +396,6 @@ ol.bullets > li::before {
   outline-offset: 2px;
 }
 
-/* the toast rises above the tab bar (kit/ui/ToastHost.svelte sits at --bottom-clear; :not(#_) outranks its scope) */
-.toast:not(#_) {
-  bottom: calc(var(--bottom-clear) + var(--tab-bar-height) + var(--keyboard-inset, 0px) + var(--space-2));
-}
-
 /* reduced motion: whatever still transitions (colors, opacity) settles within the short fade the kit allows */
 @media (prefers-reduced-motion: reduce) {
   *,

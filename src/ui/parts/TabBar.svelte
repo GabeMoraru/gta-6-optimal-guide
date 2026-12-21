@@ -27,7 +27,8 @@
 <style>
   .tabBar {
     position: fixed;
-    inset: auto 0 0;
+    /* inside the app's column in a desktop window (kit.css) */
+    inset: auto var(--app-inline-inset) 0;
     z-index: 50;
     display: grid;
     grid-template-columns: repeat(4, 1fr);

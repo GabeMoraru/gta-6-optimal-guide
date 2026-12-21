@@ -32,6 +32,22 @@ export function showScene(name) {
     case 'route':
       navigator.resetTo(tab('route'));
       break;
+    case 'routeStamped':
+      // the ticket just stamped done, with its Undo under the next one
+      navigator.resetTo(tab('route'));
+      return new Promise((resolve) => {
+        const whenShown = (selector, then) => {
+          const element = document.querySelector(selector);
+          if (element) then(element);
+          else requestAnimationFrame(() => whenShown(selector, then));
+        };
+        // this player's ticket, not the one the scene just replaced
+        const upNextId = T.nextUp(progressDocument.value).id;
+        whenShown(`.upNext:not([inert])[data-step="${upNextId}"] #markUpNextDone`, (button) => {
+          button.click();
+          whenShown('#undoStamp', () => resolve(name));
+        });
+      });
     case 'chapter':
       navigator.resetTo(tab('route'), {screen: 'chapter', chapterKey: '3'});
       break;
@@ -128,6 +144,7 @@ export function showScene(name) {
 /** every scene the crawlers and the fit test visit */
 export const SCENES = [
   'route',
+  'routeStamped',
   'chapter',
   'step',
   'map',

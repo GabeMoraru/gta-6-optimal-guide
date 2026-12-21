@@ -283,7 +283,7 @@ Route, Map, Checklists, Story); every screen's foot clears it (`--bottom-clear`)
 Mostly flat tonal layering on the three stock layers. Two shadows, each with a faint top highlight:
 
 - `--shadow-raised` (inset 1px highlight at 5%, 0 12px 28px -14px black at 80%): tickets, the checked segment.
-- `--shadow-floating` (inset highlight at 8%, 0 18px 40px -10px black at 80%): toasts and floating cards.
+- `--shadow-floating` (inset highlight at 8%, 0 18px 40px -10px black at 80%): floating cards.
 
 The tab bar is the one glass surface (stock at 78%, `blur(20px) saturate(1.4)`).
 
@@ -346,8 +346,8 @@ meters, the tear knob).
   the tab ink slides on `--ease-out`.
 - **Continuity:** a push slides the new screen in; a tab switch fades the new screen in over the old one. A tapped title
   (a row's, the Up next ticket's, the Done bar's next ticket) morphs into the step screen's title, clipped to its box,
-  its words swapped in 110ms. Keep going grows into the Up next ticket. The toast and the tab bar hold still, live,
-  while the screen changes under them.
+  its words swapped in 110ms. Keep going grows into the Up next ticket. The tab bar holds still, live,
+  while the screen changes under it.
 - **The tear** follows the thumb, springs back with the release's speed, and rips off fast before the stub falls. Its
   chevrons beckon three times as it shows, then rest.
 - **The map** flies to Up next, then inks the way ahead out from it.

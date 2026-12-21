@@ -1,7 +1,7 @@
 # The base: how every app made from it works
 
 Shared by every app made from base-ios-web-app; `npm run sync-base` refreshes it with `src/kit/` and the rest of the
-base (`BASE_OWNED_PATHS` in `scripts/sync-base.js`). App-specific notes go in CLAUDE.md, never here.
+base (`BASE_OWNED_PATHS` in `scripts/sync-base.js`) and records the base commit in `.base-version`. App-specific notes go in CLAUDE.md, never here.
 
 Svelte 5 (runes; class arrays, `{@attach}`, `onclick`; no `class:`, `use:`, `on:`, `export let`) + strict TypeScript +
 Vite, three.js for 3D, Firebase for optional sign-in and sync. Node 24. Name things verbosely
@@ -12,8 +12,13 @@ Vite, three.js for 3D, Firebase for optional sign-in and sync. Node 24. Name thi
 Every app runs from Safari's Add to Home Screen icon (standalone, offline-capable) on an iPhone. Design, test and fix for
 that first: the SE (375×667), the base model (393×852), the Pro (402×874) and the Pro Max (440×956) (`IPHONES` in
 `test/support/app.js`). Keep taps and motion at 60 fps on a phone GPU and battery: small first bundle, heavy code lazy
-(three.js loads with the first 3D scene, Firebase with sign-in). Desktop works but is out of scope. No hover styles: an
-iPhone has none; use `:active`.
+(three.js loads with the first 3D scene, Firebase with sign-in). Press states use `:active`; `:hover` only inside
+`@media (hover: hover)`, which an iPhone never matches (a tap would leave it stuck).
+
+Desktop second: a window wider and taller than any iPhone (`DESKTOP` in `test/support/app.js`) shows the app as a
+centered column `--app-column-width` wide, the phone layout unchanged inside; fixed parts keep to it with
+`--app-inline-inset` (`kit.css`). Escape closes the top sheet, else goes back; a mouse gets hover. `mobile.js` checks
+the column like a phone.
 
 ## The screen's edges
 
@@ -22,7 +27,7 @@ iPhone has none; use `:active`.
   tappable goes above `--top-clear` (`--safe-top` + `--status-bar-clearance`). Screens scroll under a frosted `TopBar`;
   an immersive screen gets a scrim instead (`Screen.svelte`).
 - Bottom: nothing tappable that stays put goes below `--bottom-clear` (the home indicator); scrolling content fades out
-  above it. Sheets and toasts also rise above the keyboard (`--keyboard-inset`, `keyboard.ts`).
+  above it. Sheets also rise above the keyboard (`--keyboard-inset`, `keyboard.ts`).
 - Height: screen-tall boxes use `var(--screen)`, never `vh`/`svh`/`dvh`, and `html`/`body` never clip: on the Home
   Screen WebKit can report a viewport short by the top inset and leave a dead strip at the foot (bug 301108; the fix is
   in `kit.css`).
@@ -33,7 +38,7 @@ iPhone has none; use `:active`.
 
 - `src/model/`: the app's rules. Pure functions over plain data (no runes, DOM, UI or SDKs); Node imports it directly
   (`test/model.js`), so erasable TypeScript only and `.ts` extensions in imports.
-- `src/app/`: state and the changes a tap makes (saves, toasts, haptics, navigation). Never imports `ui/`.
+- `src/app/`: state and the changes a tap makes (saves, haptics, navigation). Never imports `ui/`.
 - `src/ui/`: `screens/`, `sheets/` (opened only through `src/ui/sheets/index.ts`), `parts/`, `scenes/` (2D and 3D).
   Components render and wire events; a rule written in a component gets copied and drifts.
 - `src/kit/`: the same in every app, app-agnostic (never imports `app/`, `ui/` or `model/`; `app.config.ts` aside).
@@ -60,7 +65,7 @@ iPhone has none; use `:active`.
   reads the old key in its `normalize`; never rename a saved field. Never `localStorage` directly.
 - Time: anything the app waits on by itself uses `afterPaced`/`paced` (`pace.svelte.ts`) so tests can run it fast or
   hold it still (`pace.scale`); no bare `setTimeout` in `app/` or `ui/`.
-- Feedback: `toast(message, {actionLabel, onAction})` (`toasts.svelte.ts`); `haptic()` (`haptics.ts`, iOS 18+ switch
+- Feedback: no toasts; say things where they happened (a line in the sheet or screen). `haptic()` (`haptics.ts`, iOS 18+ switch
   trick, best effort) for toggles, deletes, snaps.
 - Offline and deploys: `public/sw.js` precaches the whole build (lazy chunks too) and launches offline. Users get the
   latest deploy whenever it costs them nothing (`update.ts`): at launch, on every return to the app, and while it sits
@@ -74,6 +79,14 @@ iPhone has none; use `:active`.
 - Icon and launch screens: `brand/icon.svg` is the art (full bleed, square; iOS rounds it). `npm run assets` renders
   `public/icons/` and a launch screen per iPhone into `public/splash/`; `test/assets.js` fails when they are stale or
   missing, or when the config breaks a rule (short name over 12 characters, a light background under white status text).
+  Art beyond an SVG (CSS, filters, the app's fonts): an optional brand/icon.html replaces `icon.svg` (a full-bleed
+  square page) and an optional brand/splash.html the default launch screen (laid out in `vw`/`vh`, rendered at every
+  iPhone's size). They open from their file, so `../node_modules/@fontsource/…woff2` and
+  `../public/icons/icon-512.png` work; a font that fails to load fails the run (`scripts/assets.js`).
+- Fonts: system fonts by default. A custom one: `npm i @fontsource/<family>`, then one `@font-face` per weight in the
+  app's CSS with only the latin woff2, e.g. `src: url('@fontsource/x/files/x-latin-400-normal.woff2') format('woff2')`
+  and `font-display: swap` (every supported Safari reads woff2: the package's own CSS would only add files). The build
+  preloads every woff2 (`preloadFontsPlugin`) and the service worker precaches it.
 
 ## Motion
 
@@ -119,9 +132,11 @@ per screen beats several competing ones, and it must hold 60 fps on an iPhone wi
 but the crawlers; `node test/x.js` one (`CRAWL_SHARD=1/2` for half a crawl). Playwright files open the test build
 (`vite build --mode test`, built once by `test/support/setup.js`) with `newPhonePage` and `open()` from
 `test/support/app.js` (animations 10× fast; `setAnimationSpeed(page, 1)` where motion is measured) and reach every
-module's exports through `window.T` (`T.navigator`, `T.pace`). Wait on what the page shows, not a fixed time. A new test
-file goes in a group in `test/support/groups.js` (one in none fails CI); keep the jobs' times even.
-`test/docs.js` fails when a doc names a file or identifier that no longer exists: changing a path, name or rule
+module's exports through `window.T` (`T.navigator`, `T.pace`). A suite that never looks at a 3D scene launches with
+`launch({webgl: false})` (stages show their fallback; much lighter on CI). Sign-in and sync run against
+`test/support/firebase.js`, an in-memory Firebase with failure switches (refused or hanging writes, a slow server, a
+failing popup or sign-out). Wait on what the page shows, not a fixed time. A new test file goes in a group in
+`test/support/groups.js` (one in none fails CI); keep the jobs' times even. `test/docs.js` fails when a doc names a file or identifier that no longer exists: changing a path, name or rule
 documented here, in CLAUDE.md or README, fix the doc in the same change.
 
 ## Workflow

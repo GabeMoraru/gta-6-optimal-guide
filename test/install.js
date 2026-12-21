@@ -1,9 +1,10 @@
 // Run with Playwright. The Add to Home Screen guide (kit/ui/HomeScreenGuide.svelte): a first visit in iPhone Safari
 // opens it by itself, once ever (a reload doesn't); Settings opens it again. It fits the smallest iPhone without
 // scrolling, acts out every tap (the touch dot lands on what each scene taps), and pauses. Opened from the Home Screen,
-// or in a desktop browser, it never offers itself, but Settings still plays it again on request.
+// or in a desktop browser, it never offers itself, but Settings still plays it again on request. A lazy sheet that
+// fails to load says so.
 import assert from 'node:assert/strict';
-import open, {IPHONES, launch, newPhonePage, oneAtATime} from './support/app.js';
+import open, {IPHONES, launch, newPhonePage} from './support/app.js';
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
@@ -11,17 +12,16 @@ const IPHONE_SAFARI =
 const OFFER_WAIT_MS = 2000;
 const GUIDE = '[data-sheet="Add to Home Screen"]';
 
-const browser = await launch();
+const browser = await launch({webgl: false});
 try {
-  await oneAtATime(
+  await Promise.all(
     [
       {phone: IPHONES.se, userAgent: IPHONE_SAFARI},
       {phone: IPHONES.pro, userAgent: IPHONE_SAFARI},
       {phone: IPHONES.proMax, userAgent: IPHONE_SAFARI},
       {phone: IPHONES.pro, userAgent: IPHONE_SAFARI, homeScreenApp: true},
       {phone: IPHONES.pro},
-    ],
-    async ({phone, userAgent, homeScreenApp}) => {
+    ].map(async ({phone, userAgent, homeScreenApp}) => {
       const where = `${phone.width}×${phone.height}${userAgent ? ' Safari' : ' desktop'}${homeScreenApp ? ' Home Screen app' : ''}`;
       const page = await newPhonePage(browser, {phone, userAgent});
       if (homeScreenApp) await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value: true}));
@@ -106,9 +106,20 @@ try {
       await page.locator('#openHomeScreenGuide').tap();
       await clip.waitFor({timeout: 10000}).catch(() => assert.fail('Settings opens the guide'));
       assert.deepEqual(page.errors, []);
-    },
+    }),
   );
   console.log('Passed Add to Home Screen guide: offered once in Safari, fits, acts out every tap, pauses');
+
+  // a lazy sheet whose code can't arrive (offline before it was ever cached) opens and says so (kit/ui/SheetHost)
+  const offline = await newPhonePage(browser);
+  await open(offline);
+  await offline.route(/HomeScreenGuideSheet.*\.js$/, (route) => route.abort());
+  await offline.evaluate(() => void T.openHomeScreenGuide());
+  await offline
+    .locator(GUIDE + ' .loadFailure')
+    .waitFor({timeout: 5000})
+    .catch(() => assert.fail('a sheet that fails to load says so in the sheet'));
+  console.log('Passed a sheet that fails to load says so');
 } finally {
   await browser.close();
 }

@@ -137,4 +137,7 @@ export async function registerServiceWorker() {
   registration.active?.postMessage({
     cache: [location.href, ...performance.getEntriesByType('resource').map((entry) => entry.name)],
   });
+  // after a slug rename (public/sw.js names its cache after the slug): the old cache goes once the new one exists, so
+  // an offline launch always has one
+  if (appConfig.formerSlug && (await caches.has(appConfig.slug))) await caches.delete(appConfig.formerSlug);
 }

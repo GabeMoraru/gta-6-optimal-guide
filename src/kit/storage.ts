@@ -7,6 +7,31 @@ import appConfig from '../../app.config.ts';
 /** the localStorage key for `name` at `version` */
 export const storageKey = (name: string, version: number) => `${appConfig.slug}.${name}.v${version}`;
 
+const formerSlugPrefix = appConfig.formerSlug ? appConfig.formerSlug + '.' : null;
+/** a key saved under `appConfig.formerSlug` as the same key under the current slug (any other key as it is) */
+export const keyUnderCurrentSlug = (key: string) =>
+  formerSlugPrefix && key.startsWith(formerSlugPrefix)
+    ? appConfig.slug + '.' + key.slice(formerSlugPrefix.length)
+    : key;
+
+/** After a slug rename: moves this device's saves (localStorage, and sessionStorage for a deploy's reload) to the new
+    keys, once, as this module loads, so before anything reads them. A key already saved under the new slug is newer
+    and kept. The old key goes only once its value is written under the new one (a full storage keeps the old). */
+function moveSavesFromFormerSlug() {
+  if (!formerSlugPrefix) return;
+  try {
+    for (const storage of [localStorage, sessionStorage])
+      for (const formerKey of Object.keys(storage).filter((key) => key.startsWith(formerSlugPrefix))) {
+        const currentKey = keyUnderCurrentSlug(formerKey);
+        if (storage.getItem(currentKey) === null) storage.setItem(currentKey, storage.getItem(formerKey)!);
+        storage.removeItem(formerKey);
+      }
+  } catch (error) {
+    console.error('Could not move saves from ' + appConfig.formerSlug + '; they stay under the old keys', error);
+  }
+}
+moveSavesFromFormerSlug();
+
 export function loadSaved<Value>(key: string): Value | null {
   try {
     const raw = localStorage.getItem(key);

@@ -230,8 +230,7 @@ Process inks on night stock: a quiet three-layer ground so a few saturated inks 
 
 ### Named Rules
 
-**The One Job Rule.** Each process ink means one thing; a color used for decoration where it does not carry its meaning
-is wrong.
+**The One Job Rule.** Each process ink means one thing; a color used for decoration where it does not carry its meaning is wrong.
 
 **The Full Ink Rule.** Only the current step and the one main action print in full ink; other rows stay in muted print.
 

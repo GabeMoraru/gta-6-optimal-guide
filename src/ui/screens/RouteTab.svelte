@@ -1,0 +1,154 @@
+<!-- The Route tab, the app's first screen: welcome back, the next ticket, the missables before the next point of no
+     return, a session planner, and the chapter stubs. -->
+<script lang="ts">
+  import {currentStoryStep, previousSessionAt, progressDocument} from '../../app/progress.svelte.ts';
+  import {rise} from '../../kit/transitions.ts';
+  import Screen from '../../kit/ui/Screen.svelte';
+  import {shortTitle} from '../../model/guide.ts';
+  import {nextPointOfNoReturn, nextUp, urgentMissables} from '../../model/story.ts';
+  import ChapterStubs from '../parts/ChapterStubs.svelte';
+  import Icon from '../parts/Icon.svelte';
+  import UpNextTicket from '../parts/UpNextTicket.svelte';
+  import {openMissables, openPlanner, openSearch, openSettings} from '../sheets/index.ts';
+
+  const next = $derived(nextUp(progressDocument.value));
+  const ponr = $derived(nextPointOfNoReturn(progressDocument.value));
+  const urgent = $derived(urgentMissables(progressDocument.value));
+  const SIX_HOURS_MS = 6 * 3600e3;
+  const welcomeBack =
+    previousSessionAt && Date.now() - previousSessionAt > SIX_HOURS_MS
+      ? new Date(previousSessionAt).toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'})
+      : null;
+</script>
+
+<Screen id="route" title="Leonida Route" largeTitle>
+  {#snippet actions()}
+    <button class="barButton" id="openSearch" aria-label="Search the route" onclick={openSearch}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" /></svg
+      >
+    </button>
+    <button class="barButton" id="openSettings" aria-label="Settings" onclick={openSettings}>
+      <Icon name="settings" />
+    </button>
+  {/snippet}
+
+  {#if welcomeBack}
+    <p class="welcome" in:rise>
+      Welcome back. Last played {welcomeBack}; you're on <strong>{shortTitle(currentStoryStep())}</strong>.
+    </p>
+  {/if}
+
+  {#if next}
+    <UpNextTicket step={next} />
+  {:else}
+    <article class="ticket finished">
+      <h2>Route complete</h2>
+      <p>Every step is done. Leonida is yours.</p>
+    </article>
+  {/if}
+
+  {#if ponr && urgent.length}
+    <button class="missables" id="openMissables" onclick={openMissables}>
+      <span class="count serial">{urgent.length}</span>
+      <span class="text">
+        <strong>{urgent.length === 1 ? 'missable' : 'missables'} before {shortTitle(ponr)}</strong>
+        <span>{urgent
+            .slice(0, 3)
+            .map((step) => shortTitle(step))
+            .join(' · ')}{urgent.length > 3 ? ' …' : ''}</span>
+      </span>
+      <Icon name="chevron" />
+    </button>
+  {/if}
+
+  <button class="planner" id="openPlanner" onclick={openPlanner}>
+    <Icon name="calendar" />
+    <span class="text"><strong>Plan a session</strong><span>What fits in the time you have</span></span>
+    <Icon name="chevron" />
+  </button>
+
+  <h2 class="sectionLabel">Chapters</h2>
+  <ChapterStubs />
+</Screen>
+
+<style>
+  .welcome {
+    margin: 0 0 var(--space-4);
+    font: var(--font-callout);
+    color: var(--color-text-muted);
+  }
+  .welcome strong {
+    color: var(--color-text);
+  }
+  .finished {
+    padding: var(--space-5);
+  }
+  .finished h2 {
+    margin: 0 0 var(--space-2);
+    font: var(--font-ticket);
+    text-transform: uppercase;
+    color: var(--color-success);
+  }
+  .missables,
+  .planner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 64px;
+    margin-bottom: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-large);
+    text-align: left;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .missables {
+    color: var(--color-background);
+    background: var(--color-missable);
+  }
+  .missables:active,
+  .planner:active {
+    transform: scale(0.98);
+  }
+  .missables .count {
+    font: 900 40px/1 var(--font-family-display);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .text strong {
+    font: var(--font-headline);
+  }
+  .text span {
+    font: var(--font-footnote);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .missables .text span {
+    color: color-mix(in srgb, var(--color-background) 75%, var(--color-missable));
+  }
+  .planner {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+  }
+  .planner .text span {
+    color: var(--color-text-muted);
+  }
+  .planner > :global(svg:first-child) {
+    color: var(--color-accent);
+  }
+  .barButton svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+</style>

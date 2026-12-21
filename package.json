@@ -1,7 +1,7 @@
 {
-  "name": "base-ios-web-app",
+  "name": "gta-6-optimal-guide",
   "private": true,
-  "description": "A base for iPhone Home Screen web apps (Svelte 5, Vite, optional three.js and Firebase), published to GitHub Pages.",
+  "description": "Leonida Route: The optimal, spoiler-safe GTA 6 route: every mission, missable and collectible, with progress that follows you.",
   "engines": {
     "node": ">=24"
   },

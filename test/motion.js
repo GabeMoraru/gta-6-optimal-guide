@@ -43,10 +43,10 @@ try {
     await page.waitForFunction(() => T.sheets.open.length === 0, null, {timeout: 3000});
 
     // a swipe from the left edge goes back
-    await page.evaluate(showScene, 'playground');
+    await page.evaluate(showScene, 'chapter');
     await waitForStillness(page);
     await drag({x: 4, y: 400}, {x: 220, y: 410});
-    await page.waitForFunction(() => T.navigator.current.screen === 'home', null, {timeout: 3000});
+    await page.waitForFunction(() => T.navigator.current.screen === 'tab', null, {timeout: 3000});
 
     assert.deepEqual(page.errors, []);
     console.log('Passed motion (gestures): sheet flick and spring back, edge swipe back');

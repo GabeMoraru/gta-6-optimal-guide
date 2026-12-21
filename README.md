@@ -1,19 +1,26 @@
-# Base
+# Leonida Route
 
-A base for iPhone Home Screen web apps: Svelte 5, Vite and TypeScript, with three.js for 3D, optional Firebase sign-in
-and sync, a motion system whose every tap is tested to animate, and a CI that merges and deploys a passing PR by itself.
-Fork it (GitHub "Use this template") and run `npm run create-app` to start a new app. Published to GitHub Pages.
+The optimal, spoiler-safe GTA 6 route on your iPhone: every story mission from the Prologue to the ending, the
+missables to grab before each point of no return, how to play each job, collectibles, trophies, gang robberies, money for
+the best ending, and a session planner. Progress saves on the phone (and to a Google account if sign-in is set up).
 
-## What you get
+Open <https://gabemoraru.github.io/gta-6-optimal-guide/> in Safari on an iPhone, then Share › Add to Home Screen.
+Coming from the Mac guide? Settings › Backup › Import its progress.json.
 
-- **Home Screen first**: safe areas at both edges (status bar blur, home indicator, keyboard), the WebKit full-height
-  fix, launch screens for every iPhone, an icon pipeline, offline launch, and reload onto a new deploy.
-- **Add to Home Screen guide**: a miniature iPhone acting out each tap with the app's own icon and name, offered once.
-- **Screens and sheets**, iOS style: a navigation stack with View Transitions and edge-swipe back, large titles that
-  move into a frosted bar, stacking bottom sheets you can flick away, toasts with Undo, haptics.
-- **2D and 3D scenes**: a `Stage` that runs a canvas 2D or three.js scene, sizes it, pauses it, and frees it.
-- **Saves**: device saves per app, synced to a Google account when Firebase is configured (BACKEND.md).
-- **Guard rails**: layered imports, house rules, docs that can't go stale, and tests that crawl every tap.
+## What's inside
+
+- **Route**: the next mission as a ticket (Mark done stamps it and the next one rises), missables before the next point
+  of no return, chapters with every step in play order.
+- **Step**: where to go (street-level map crop and the region), what to bring, the approach, tips, reward, trophies,
+  sources. Story outcomes sit under scratch-off foil: rub it with a thumb to see.
+- **Map**: the Leonida poster with every step's pin and collectible layers; it flies to whatever you ask it to show.
+- **Checklists**: collectible sets, trophies, gang operations. **Story**: spoiler-safe recaps, the best-ending
+  tracker, money, a cheat sheet.
+
+Content is compiled from public guides (PowerPyx, VGC, KeenGamer, GTA Boss, vice-city.app, gta.wiki and others; each
+step links its sources). Map imagery © Rockstar Games. A fan project, not affiliated with Rockstar Games.
+
+Built on base-ios-web-app: Svelte 5, Vite and TypeScript, three.js for the one 3D moment, optional Firebase sync.
 
 ## Development
 

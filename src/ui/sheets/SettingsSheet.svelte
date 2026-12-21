@@ -1,12 +1,54 @@
-<!-- Settings: the account (when the backend is on), Add to Home Screen (in Safari), and about. -->
+<!-- Settings: progress (current mission, story outcomes, counts), backup, the account (when the backend is on), Add to
+     Home Screen (in Safari), and about. -->
 <script lang="ts">
   import appConfig from '../../../app.config.ts';
   import {account, signInWithGoogle, signOut} from '../../app/account.ts';
+  import {
+    currentStoryStep,
+    preferencesDocument,
+    progressDocument,
+    setSpoilersShown,
+  } from '../../app/progress.svelte.ts';
   import {canAddToHomeScreen} from '../../kit/platform.ts';
   import {pulse, rise} from '../../kit/transitions.ts';
+  import {STEPS, STORY_STEPS, TROPHIES, shortTitle} from '../../model/guide.ts';
+  import {countDone} from '../../model/story.ts';
   import Icon from '../parts/Icon.svelte';
-  import {openHomeScreenGuide} from './index.ts';
+  import BackupGroup from '../parts/sheets/BackupGroup.svelte';
+  import Switch from '../parts/sheets/Switch.svelte';
+  import {openHomeScreenGuide, openStoryPicker} from './index.ts';
+
+  const stepsDone = $derived(countDone(progressDocument.value, STEPS));
+  const storyDone = $derived(countDone(progressDocument.value, STORY_STEPS));
+  const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
 </script>
+
+<p class="groupLabel">Progress</p>
+<ul class="group">
+  <li>
+    <button class="groupRow" id="openStoryPicker" onclick={openStoryPicker}>
+      Current mission
+      <span class="detail current" {@attach pulse(currentStoryStep().id)}>{shortTitle(currentStoryStep())}</span>
+      <Icon name="chevron" />
+    </button>
+  </li>
+  <li>
+    <Switch
+      id="showStoryOutcomes"
+      label="Show story outcomes"
+      detail="Off: outcomes stay under foil until you scratch them"
+      checked={preferencesDocument.value.spoilersShown}
+      onchange={setSpoilersShown}
+    />
+  </li>
+  <li class="groupRow counts">
+    <span><strong class="serial">{stepsDone.done}</strong>/{stepsDone.total} steps</span>
+    <span><strong class="serial">{storyDone.done}</strong>/{storyDone.total} missions</span>
+    <span><strong class="serial">{trophiesEarned}</strong>/{TROPHIES.length} trophies</span>
+  </li>
+</ul>
+
+<BackupGroup />
 
 {#if account.available}
   <p class="groupLabel">Account</p>
@@ -46,7 +88,11 @@
 
 <p class="groupLabel">About</p>
 <ul class="group">
-  <li class="groupRow">{appConfig.name}<span class="detail">{appConfig.description}</span></li>
+  <li class="groupRow">{appConfig.name}<span class="detail">The optimal, spoiler-safe route</span></li>
+  <li class="groupRow about">
+    Content compiled from PowerPyx, VGC, KeenGamer, GTA Boss, vice-city.app and others; map imagery © Rockstar Games.
+    Not affiliated with Rockstar.
+  </li>
   <li class="groupRow">Motion<span class="detail">Follows Reduce Motion</span></li>
 </ul>
 
@@ -66,5 +112,30 @@
   .detail {
     font: var(--font-callout);
     text-align: right;
+  }
+  .current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-accent);
+  }
+  button.groupRow > :global(svg:last-child) {
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-faint);
+  }
+  .counts {
+    justify-content: space-between;
+    font: var(--font-footnote);
+    color: var(--color-text-muted);
+  }
+  .counts strong {
+    font-size: 17px;
+    color: var(--color-text);
+  }
+  .about {
+    font: var(--font-footnote);
+    color: var(--color-text-muted);
   }
 </style>

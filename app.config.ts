@@ -23,12 +23,13 @@ export interface AppConfig {
 }
 
 const config: AppConfig = {
-  name: 'Base',
-  shortName: 'Base',
-  description: 'A starting point for iPhone Home Screen apps.',
-  slug: 'base-ios-web-app',
-  backgroundColor: '#0d0f14',
-  accentColor: '#7c9cff',
+  name: 'Leonida Route',
+  shortName: 'Leonida',
+  description:
+    'The optimal, spoiler-safe GTA 6 route: every mission, missable and collectible, in play order.',
+  slug: 'gta-6-optimal-guide',
+  backgroundColor: '#0a1214',
+  accentColor: '#ffd23f',
   firebase: {apiKey: '', authDomain: '', projectId: '', appId: ''},
 };
 

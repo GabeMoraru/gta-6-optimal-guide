@@ -4,3 +4,4 @@ package-lock.json
 .claude/worktrees/
 public/
 test-results/
+src/model/data/

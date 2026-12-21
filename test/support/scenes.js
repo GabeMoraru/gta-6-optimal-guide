@@ -5,39 +5,60 @@
 
 /** Runs in the page: builds and shows scene `name`. Returns a short description. */
 export function showScene(name) {
-  const {pace, navigator, board, addIdeaTitled, toggleIdeaFavorite, openAddIdea, openSettings, sheets} = T;
+  const {pace, navigator, sheets, tabs, progressDocument, preferencesDocument, normalizeProgress} = T;
   // app waits about 30 minutes long: nothing happens by itself while a scene is open
   pace.scale = 500;
   sheets.open.length = 0;
-  board.value = {ideas: []};
-  const withIdeas = () => {
-    const first = addIdeaTitled('A pocket synth');
-    addIdeaTitled('Board game night planner');
-    toggleIdeaFavorite(first.id);
-    return first;
+  // every scene starts from the same player: in Chapter 3 at Welcome to Vice City, nothing done, spoilers hidden
+  progressDocument.value = normalizeProgress({storyStepId: 'wtvc'});
+  preferencesDocument.value.spoilersShown = false;
+  const tab = (tabName, extra = {}) => {
+    tabs.current = tabName;
+    return {screen: 'tab', tab: tabName, ...extra};
   };
   switch (name) {
-    case 'homeEmpty':
-      navigator.resetTo({screen: 'home'});
+    case 'route':
+      navigator.resetTo(tab('route'));
       break;
-    case 'home':
-      withIdeas();
-      navigator.resetTo({screen: 'home'});
+    case 'chapter':
+      navigator.resetTo(tab('route'), {screen: 'chapter', chapterKey: '3'});
       break;
-    case 'idea':
-      navigator.resetTo({screen: 'home'}, {screen: 'idea', ideaId: withIdeas().id});
+    case 'step':
+      navigator.resetTo(tab('route'), {screen: 'step', stepId: 'bayside-sweep'});
       break;
-    case 'playground':
-      navigator.resetTo({screen: 'home'}, {screen: 'playground'});
+    case 'map':
+      navigator.resetTo(tab('map'));
       break;
-    case 'addIdea':
-      navigator.resetTo({screen: 'home'});
-      void openAddIdea();
+    case 'lists':
+      navigator.resetTo(tab('lists'));
+      break;
+    case 'set':
+      navigator.resetTo(tab('lists'), {screen: 'set', setId: 'flamingos'});
+      break;
+    case 'trophies':
+      navigator.resetTo(tab('lists'), {screen: 'trophies'});
+      break;
+    case 'story':
+      navigator.resetTo(tab('story'));
+      break;
+    case 'chapterDone':
+      navigator.resetTo(tab('route'), {screen: 'chapterDone', chapter: 3});
       break;
     case 'settings':
-      withIdeas();
-      navigator.resetTo({screen: 'home'});
-      void openSettings();
+      navigator.resetTo(tab('route'));
+      void T.openSettings();
+      break;
+    case 'search':
+      navigator.resetTo(tab('route'));
+      void T.openSearch();
+      break;
+    case 'planner':
+      navigator.resetTo(tab('route'));
+      void T.openPlanner();
+      break;
+    case 'missables':
+      navigator.resetTo(tab('route'));
+      void T.openMissables();
       break;
     default:
       throw new Error('unknown scene ' + name);
@@ -46,4 +67,18 @@ export function showScene(name) {
 }
 
 /** every scene the crawlers and the fit test visit */
-export const SCENES = ['homeEmpty', 'home', 'idea', 'playground', 'addIdea', 'settings'];
+export const SCENES = [
+  'route',
+  'chapter',
+  'step',
+  'map',
+  'lists',
+  'set',
+  'trophies',
+  'story',
+  'chapterDone',
+  'settings',
+  'search',
+  'planner',
+  'missables',
+];

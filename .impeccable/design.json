@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T09:58:39.634Z",
+  "generatedAt": "2026-12-21T17:21:48.000Z",
   "title": "Design System: Leonida Route",
   "extensions": {
     "colorMeta": {
@@ -573,7 +573,7 @@
       "name": "Tag",
       "kind": "chip",
       "refersTo": "tag",
-      "description": "A quiet state pill: missable, urgent, done.",
+      "description": "A quiet state pill: missable outline, urgent solid coral (this mission or the next point of no return), done lime outline.",
       "html": "<span class=\"ds-tag\">Secret</span> <span class=\"ds-tag ds-missable\">Missable</span> <span class=\"ds-tag ds-urgent\">This mission</span> <span class=\"ds-tag ds-done\">Done</span>",
       "css": ".ds-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font:600 12px/1.3 -apple-system,system-ui,sans-serif;color:#9db1ab;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.2)}.ds-missable{color:#ff6b5e;box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff6b5e 55%,transparent)}.ds-urgent{color:#1d1600;background:#ff6b5e;box-shadow:none}.ds-done{color:#a6e34b;box-shadow:inset 0 0 0 1px color-mix(in srgb,#a6e34b 50%,transparent)}"
     },
@@ -602,9 +602,50 @@
     {
       "name": "Meter",
       "kind": "custom",
-      "description": "Progress in ink.",
-      "html": "<div class=\"ds-meter\"><span style=\"width:40%\"></span></div>",
-      "css": ".ds-meter{height:6px;border-radius:3px;background:#172528;overflow:hidden}.ds-meter>span{display:block;height:100%;border-radius:inherit;background:#a6e34b}"
+      "description": "Progress in ink: a 6px capsule; --meter-ink (lime by default) slides in by transform.",
+      "html": "<div class=\"ds-meter\" style=\"--fraction:0.4\"><span></span></div>",
+      "css": ".ds-meter{height:6px;border-radius:999px;background:#172528;overflow:hidden}.ds-meter>span{display:block;height:100%;border-radius:inherit;background:var(--meter-ink,#a6e34b);transform:translateX(calc((var(--fraction,0) - 1) * 100%));transition:transform 460ms cubic-bezier(0.16,1,0.3,1)}",
+      "refersTo": "meter"
+    },
+    {
+      "name": "Stamp",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "The rubber stamp's ink (DONE, COMPLETE): lime double rule, display caps, tilted; slams down on --ease-stamp.",
+      "html": "<span class=\"ds-stamp\">Done</span>",
+      "css": ".ds-stamp{display:inline-block;padding:4px 12px 2px;border:3px double #a6e34b;border-radius:8px;font:900 34px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.08em;text-transform:uppercase;color:#a6e34b;transform:rotate(-6deg);animation:ds-stamp-land 460ms cubic-bezier(0.2,1.6,0.4,1) both}@keyframes ds-stamp-land{from{opacity:0;transform:rotate(-6deg) scale(2.4)}}@media (prefers-reduced-motion:reduce){.ds-stamp{animation:ds-stamp-fade 150ms linear both}@keyframes ds-stamp-fade{from{opacity:0}}}"
+    },
+    {
+      "name": "Done Bar",
+      "kind": "button",
+      "refersTo": "done-bar",
+      "description": "The step screen's one yellow action, 56px, pinned above the tab bar: Done, a dotted perforation, the next ticket; done, it turns lime with DONE as a dark stamp.",
+      "html": "<button class=\"ds-done\"><span class=\"ds-label\">Done</span><span class=\"ds-hand\"><span class=\"ds-next\"><span class=\"ds-serial\">No. 065</span><span class=\"ds-title\">Welcome to Vice City</span></span></span></button> <button class=\"ds-done ds-is-done\"><span class=\"ds-label ds-ink\">Done</span><span class=\"ds-undo\">Tap to undo</span></button>",
+      "css": ".ds-done{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border:0;border-radius:12px;background:#ffd23f;color:#1d1600;font:600 17px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 1px 0 rgb(255 255 255/0.08) inset,0 18px 40px -10px rgb(0 0 0/0.8);transition:transform 150ms cubic-bezier(0.16,1,0.3,1),background-color 260ms cubic-bezier(0.16,1,0.3,1),color 260ms cubic-bezier(0.16,1,0.3,1)}.ds-done+.ds-done{margin-top:12px}.ds-done:active{transform:scale(0.97);background:#cca832}.ds-done:focus-visible{outline:2px solid #eef4ee;outline-offset:2px}.ds-label{flex:none}.ds-hand{display:flex;flex:1;min-width:0;padding-left:12px;border-left:2px dotted color-mix(in srgb,currentColor 35%,transparent)}.ds-next{display:grid;gap:2px;min-width:0;text-align:left}.ds-serial{font:800 12px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums;opacity:0.75}.ds-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:800 17px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.01em;text-transform:uppercase}.ds-is-done{background:#a6e34b;color:#142000}.ds-is-done:active{background:color-mix(in srgb,#a6e34b 80%,#0a1214)}.ds-ink{padding:2px 9px 1px;border:3px double currentColor;border-radius:8px;font:900 22px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.08em;text-transform:uppercase;transform:rotate(-6deg)}.ds-undo{flex:1;font:400 13px/1.35 -apple-system,system-ui,sans-serif;text-align:right;opacity:0.75}"
+    },
+    {
+      "name": "Tear Strip",
+      "kind": "custom",
+      "refersTo": "tear-strip",
+      "description": "Stands in for Mark done on a point of no return with missables open: a coral stub, a row of punched holes, a round knob and three beckoning chevrons; drag past 60% to rip it off.",
+      "html": "<button class=\"ds-tear\"><span class=\"ds-upper\"><span class=\"ds-tlabel\">Tear off</span><span class=\"ds-arrows\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></span></span><span class=\"ds-lower\"></span><span class=\"ds-holes\"></span><span class=\"ds-knob\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button>",
+      "css": ".ds-tear{--stub-ink:#ff6b5e;--stub-paper:color-mix(in srgb,var(--stub-ink) 18%,#101b1e);position:relative;display:grid;grid-template-rows:30px 26px;width:100%;min-height:56px;padding:0;border:0;background:transparent;color:#eef4ee;text-align:left;touch-action:pan-y;user-select:none}.ds-upper,.ds-lower{display:flex;align-items:center;padding-left:60px;background:var(--stub-paper);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--stub-ink) 60%,transparent)}.ds-upper{gap:8px;padding-right:12px;border-radius:12px 12px 0 0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--stub-ink) 60%,transparent),0 1px 0 rgb(255 255 255/0.08) inset,0 18px 40px -10px rgb(0 0 0/0.8)}.ds-lower{border-radius:0 0 12px 12px}.ds-holes{position:absolute;inset:27px 8px auto;height:6px;background:radial-gradient(circle,#0a1214 2.2px,transparent 2.6px) 0 50%/10px 6px repeat-x}.ds-tlabel{font:800 17px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.08em;text-transform:uppercase}.ds-arrows{display:inline-flex;margin-left:auto;color:var(--stub-ink)}.ds-arrows svg{width:14px;height:14px;margin-left:-6px;fill:none;stroke:currentColor;stroke-width:3;opacity:0.7;animation:ds-beckon 1.6s cubic-bezier(0.16,1,0.3,1) 3}.ds-arrows svg:nth-child(2){animation-delay:0.12s}.ds-arrows svg:nth-child(3){animation-delay:0.24s}@keyframes ds-beckon{0%,100%{opacity:0.7}20%{opacity:1}50%{opacity:0.35}}.ds-knob{position:absolute;top:6px;left:8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--stub-ink);color:#0a1214;box-shadow:0 6px 16px -6px rgb(0 0 0/0.8);transition:scale 150ms cubic-bezier(0.16,1,0.3,1)}.ds-knob svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ds-tear:active .ds-knob{scale:1.08}.ds-tear:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-arrows svg{animation:none}}"
+    },
+    {
+      "name": "Point of No Return Gate",
+      "kind": "card",
+      "refersTo": "ponr-gate",
+      "description": "Under the step's ticket: a coral box headed in tracked serial caps with the open count in display numerals; with none open it calms to a lime hairline.",
+      "html": "<section class=\"ds-gate\"><h3 class=\"ds-head\">Point of no return</h3><p class=\"ds-count\"><span class=\"ds-num\">3</span> missables still open</p></section> <section class=\"ds-gate ds-clear\"><h3 class=\"ds-head\">Point of no return</h3><p class=\"ds-count\">Nothing left open: safe to go.</p></section>",
+      "css": ".ds-gate{--gate-ink:#ff6b5e;padding:12px 16px 16px;border-radius:18px;background:color-mix(in srgb,var(--gate-ink) 20%,#101b1e);box-shadow:inset 0 0 0 2px var(--gate-ink);color:#eef4ee;transition:background-color 260ms cubic-bezier(0.16,1,0.3,1),box-shadow 260ms cubic-bezier(0.16,1,0.3,1)}.ds-gate+.ds-gate{margin-top:16px}.ds-clear{--gate-ink:#a6e34b;background:color-mix(in srgb,var(--gate-ink) 9%,#101b1e);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gate-ink) 45%,transparent)}.ds-head{margin:0;font:800 15px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.08em;text-transform:uppercase;color:var(--gate-ink)}.ds-count{margin:8px 0 0;font:600 17px/1.3 -apple-system,system-ui,sans-serif}.ds-num{font:800 22px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums;color:var(--gate-ink)}"
+    },
+    {
+      "name": "Map Key",
+      "kind": "custom",
+      "refersTo": "map-key",
+      "description": "The Layers drawer's two-line key: chapter ink swatches, then Up next, Missable, and the way ahead (chapter-ink line ending at a coral perforated ring).",
+      "html": "<ul class=\"ds-key\"><li class=\"ds-inks\"><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#19b394\"></span>1</span><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#3fa7ff\"></span>2</span><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#ff4fa3\"></span>3</span><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#ff8f2e\"></span>4</span><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#9b6bff\"></span>5</span><span class=\"ds-item\"><span class=\"ds-s\" style=\"--ink:#d9c27a\"></span>Any time</span></li><li><span class=\"ds-item\"><span class=\"ds-s ds-current\"></span>Up next</span><span class=\"ds-item\"><span class=\"ds-s ds-missable\"></span>Missable</span><span class=\"ds-item\"><span class=\"ds-s ds-way\"></span><span class=\"ds-s ds-ring\"></span>Way to no return</span></li></ul>",
+      "css": ".ds-key{display:grid;gap:8px;margin:0;padding:0;list-style:none;font:400 13px/1.35 -apple-system,system-ui,sans-serif;color:#9db1ab}.ds-key li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ds-item{display:inline-flex;align-items:center;gap:5px}.ds-inks .ds-item{color:#eef4ee}.ds-s{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink,#9db1ab)}.ds-current{width:12px;height:12px;background:radial-gradient(circle,#1d1600 0 1.5px,#ffd23f 2px)}.ds-missable{width:7px;height:7px;margin:0 2px;box-shadow:0 0 0 1.5px #101b1e,0 0 0 3px #ff6b5e}.ds-way{width:14px;height:3px;border-radius:2px;background:#ff4fa3}.ds-ring{width:11px;height:11px;margin-left:-6px;background:none;border:2px dotted #ff6b5e}"
     }
   ],
   "narrative": {

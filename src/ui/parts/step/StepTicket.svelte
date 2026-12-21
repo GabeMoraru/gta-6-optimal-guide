@@ -150,10 +150,11 @@
   .markDone.isDone:active {
     background: color-mix(in srgb, var(--color-success) 80%, var(--color-background));
   }
+  /* half the row whatever it holds: "I'm here" swapping for the wider "You are here" never resizes Mark done */
   .hereSlot {
     display: grid;
-    flex: none;
-    min-width: 132px;
+    flex: 1;
+    min-width: 0;
   }
   .hereSlot > :global(*) {
     grid-area: 1 / 1;

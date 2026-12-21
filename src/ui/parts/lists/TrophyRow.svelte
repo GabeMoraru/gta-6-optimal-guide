@@ -66,6 +66,8 @@
     flex: 1;
     min-width: 0;
     display: grid;
+    /* the column never grows to a long chip's text: the chip ellipsizes instead */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding-top: 10px;
   }

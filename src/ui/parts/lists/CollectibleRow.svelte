@@ -7,11 +7,14 @@
   import {fold, pulse} from '../../../kit/transitions.ts';
   import {maskSpoilers, toBullets} from '../../../model/text.ts';
   import type {Collectible} from '../../../model/types.ts';
+  import {lazyData, loadStreetViews} from '../../../app/lazyData.svelte.ts';
   import Icon from '../Icon.svelte';
+  import StreetView from '../step/StreetView.svelte';
   import Rich from '../Rich.svelte';
 
   let {item, expanded, ontoggleexpanded}: {item: Collectible; expanded: boolean; ontoggleexpanded: () => void} =
     $props();
+  const streetView = $derived(item.view ? lazyData.streetViews?.STREET_VIEWS[item.view]?.[0] : undefined);
   const found = $derived(!!progressDocument.value.found[item.id]);
   const noteBullets = $derived(toBullets(item.note));
 </script>
@@ -39,6 +42,13 @@
           {#each noteBullets.items as bullet, index (index)}<li><Rich text={bullet} ownerId={item.set} /></li>{/each}
         </svelte:element>
       {/if}
+      {#if item.view}
+        {#if streetView}
+          <StreetView view={streetView} title={item.name} pinLabel={item.name} spotLabel={(n) => 'Spot ' + n} />
+        {:else}
+          <div class="viewSkeleton" aria-hidden="true" {@attach () => void loadStreetViews()}></div>
+        {/if}
+      {/if}
       <button class="button showOnMap" onclick={() => showCollectibleOnMap(item.id)}>
         <Icon name="pin" />Show on map
       </button>
@@ -47,6 +57,11 @@
 </div>
 
 <style>
+  .viewSkeleton {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-medium);
+    background: var(--color-surface-raised);
+  }
   .collectible {
     transition: background-color var(--duration-base) var(--ease-out);
   }

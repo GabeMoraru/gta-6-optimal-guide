@@ -23,80 +23,86 @@
   const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
 </script>
 
-<p class="groupLabel">Progress</p>
-<ul class="group">
-  <li>
-    <button class="groupRow" id="openStoryPicker" onclick={openStoryPicker}>
-      Current mission
-      <span class="detail current" {@attach pulse(currentStoryStep().id)}>{shortTitle(currentStoryStep())}</span>
-      <Icon name="chevron" />
-    </button>
-  </li>
-  <li>
-    <Switch
-      id="showStoryOutcomes"
-      label="Show story outcomes"
-      detail="Off: outcomes stay under foil until you scratch them"
-      checked={preferencesDocument.value.spoilersShown}
-      onchange={setSpoilersShown}
-    />
-  </li>
-  <li class="groupRow counts">
-    <span><strong class="serial">{stepsDone.done}</strong>/{stepsDone.total} steps</span>
-    <span><strong class="serial">{storyDone.done}</strong>/{storyDone.total} missions</span>
-    <span><strong class="serial">{trophiesEarned}</strong>/{TROPHIES.length} trophies</span>
-  </li>
-</ul>
-
-<BackupGroup />
-
-{#if account.available}
-  <p class="groupLabel">Account</p>
+<div class="settings">
+  <p class="groupLabel">Progress</p>
   <ul class="group">
     <li>
-      {#if account.signedIn}
-        <div class="groupRow" {@attach pulse(account.signedIn)}>
-          <Icon name="person" /><span class="email">{account.email}</span>
-        </div>
-      {/if}
-    </li>
-    <li>
-      {#if account.signedIn}
-        <button class="groupRow danger" id="signOut" disabled={account.busy} onclick={signOut}>Sign out</button>
-      {:else}
-        <button class="groupRow" id="signIn" disabled={account.busy} onclick={signInWithGoogle}>
-          <Icon name="person" />Sign in with Google
-          <span class="detail">Sync your devices</span>
-        </button>
-      {/if}
-    </li>
-  </ul>
-  {#if account.message}
-    <p class="message" role="status" in:rise>{account.message}</p>
-  {/if}
-{/if}
-
-{#if canAddToHomeScreen()}
-  <ul class="group">
-    <li>
-      <button class="groupRow" id="openHomeScreenGuide" onclick={openHomeScreenGuide}>
-        <Icon name="share" />Add to Home Screen<span class="detail"><Icon name="chevron" /></span>
+      <button class="groupRow" id="openStoryPicker" onclick={openStoryPicker}>
+        Current mission
+        <span class="detail current" {@attach pulse(currentStoryStep().id)}>{shortTitle(currentStoryStep())}</span>
+        <Icon name="chevron" />
       </button>
     </li>
+    <li>
+      <Switch
+        id="showStoryOutcomes"
+        label="Show story outcomes"
+        detail="Off: outcomes stay under foil until you scratch them"
+        checked={preferencesDocument.value.spoilersShown}
+        onchange={setSpoilersShown}
+      />
+    </li>
+    <li class="groupRow counts">
+      <span><strong class="serial">{stepsDone.done}</strong>/{stepsDone.total} steps</span>
+      <span><strong class="serial">{storyDone.done}</strong>/{storyDone.total} missions</span>
+      <span><strong class="serial">{trophiesEarned}</strong>/{TROPHIES.length} trophies</span>
+    </li>
   </ul>
-{/if}
 
-<p class="groupLabel">About</p>
-<ul class="group">
-  <li class="groupRow">{appConfig.name}<span class="detail">The optimal, spoiler-safe route</span></li>
-  <li class="groupRow about">
-    Content compiled from PowerPyx, VGC, KeenGamer, GTA Boss, vice-city.app and others; map imagery © Rockstar Games.
-    Not affiliated with Rockstar.
-  </li>
-  <li class="groupRow">Motion<span class="detail">Follows Reduce Motion</span></li>
-</ul>
+  <BackupGroup />
+
+  {#if account.available}
+    <p class="groupLabel">Account</p>
+    <ul class="group">
+      <li>
+        {#if account.signedIn}
+          <div class="groupRow" {@attach pulse(account.signedIn)}>
+            <Icon name="person" /><span class="email">{account.email}</span>
+          </div>
+        {/if}
+      </li>
+      <li>
+        {#if account.signedIn}
+          <button class="groupRow danger" id="signOut" disabled={account.busy} onclick={signOut}>Sign out</button>
+        {:else}
+          <button class="groupRow" id="signIn" disabled={account.busy} onclick={signInWithGoogle}>
+            <Icon name="person" />Sign in with Google
+            <span class="detail">Sync your devices</span>
+          </button>
+        {/if}
+      </li>
+    </ul>
+    {#if account.message}
+      <p class="message" role="status" in:rise>{account.message}</p>
+    {/if}
+  {/if}
+
+  {#if canAddToHomeScreen()}
+    <ul class="group">
+      <li>
+        <button class="groupRow" id="openHomeScreenGuide" onclick={openHomeScreenGuide}>
+          <Icon name="share" />Add to Home Screen<span class="detail"><Icon name="chevron" /></span>
+        </button>
+      </li>
+    </ul>
+  {/if}
+
+  <p class="groupLabel">About</p>
+  <ul class="group">
+    <li class="groupRow">{appConfig.name}</li>
+    <li class="groupRow about">
+      Content compiled from PowerPyx, VGC, KeenGamer, GTA Boss, vice-city.app and others; map imagery © Rockstar Games.
+      Not affiliated with Rockstar.
+    </li>
+    <li class="groupRow">Motion<span class="detail">Follows Reduce Motion</span></li>
+  </ul>
+</div>
 
 <style>
+  /* the sheet is printed on surface stock: its groups sit one layer up */
+  .settings :global(.group) {
+    background: var(--color-surface-raised);
+  }
   .email {
     overflow: hidden;
     text-overflow: ellipsis;

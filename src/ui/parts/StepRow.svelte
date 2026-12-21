@@ -1,14 +1,13 @@
 <!-- One step in a list: a done check, then the title (opens the step) with who plays it and its missable state.
      Fixed furniture: every row keeps the same columns; only the current story mission is printed in full ink. -->
 <script lang="ts">
-  import {openStep} from '../../app/navigation.svelte.ts';
   import {currentStoryStep, isStepDone, progressDocument, toggleStepDone} from '../../app/progress.svelte.ts';
-  import {pulse} from '../../kit/transitions.ts';
+  import {popIn, popOut, pulse} from '../../kit/transitions.ts';
   import {isTimed, type Step} from '../../model/guide.ts';
   import {missStateOf} from '../../model/story.ts';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
-  import {stepTitleTransitionName} from './transitionNames.ts';
+  import {openStepFromTitle} from './transitionNames.ts';
 
   let {step, morph = true, number}: {step: Step; morph?: boolean; number?: number} = $props();
   const done = $derived(isStepDone(step.id));
@@ -25,8 +24,11 @@
   >
     <span class="box" {@attach pulse(done)}><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
   </button>
-  <button class="open" onclick={() => openStep(step.id)}>
-    <span class="title" style:view-transition-name={morph ? stepTitleTransitionName(step.id) : undefined}>
+  <button
+    class="open"
+    onclick={(event) => openStepFromTitle(morph ? event.currentTarget.querySelector('.title') : null, step.id)}
+  >
+    <span class="title">
       {#if number != null}<span class="serial number">{String(number).padStart(2, '0')}</span>{/if}<Rich
         text={step.t}
         ownerId={step.id}
@@ -35,7 +37,7 @@
     </span>
     <span class="meta">
       <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
-      {#if here}<span class="tag hereTag">You are here</span>{/if}
+      {#if here}<span class="tag hereTag" in:popIn out:popOut>You are here</span>{/if}
       {#if miss?.kind === 'missed'}<span class="tag">Missed</span>
       {:else if miss && miss.kind !== 'done'}
         <span class={['tag', 'missable', miss.kind === 'closes' && miss.soon && 'soon']}>
@@ -92,6 +94,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .who {
+    transition: opacity var(--duration-base) var(--ease-out);
   }
   .done .who {
     opacity: 0.5;

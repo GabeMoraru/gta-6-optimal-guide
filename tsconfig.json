@@ -1,17 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": [
-      "svelte",
-      "vite/client"
-    ],
+    "types": ["svelte", "vite/client"],
     "strict": true,
     "noEmit": true,
     "isolatedModules": true,
@@ -29,10 +22,5 @@
     "checkJs": false,
     "resolveJsonModule": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.js",
-    "src/**/*.svelte",
-    "app.config.ts"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "app.config.ts"]
 }

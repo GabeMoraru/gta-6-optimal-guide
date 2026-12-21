@@ -12,8 +12,10 @@
       text={run.text}
       spoilerKey="{ownerId}:{run.text}"
     />{:else if run.kind === 'lead'}<strong class="lead">{run.text}</strong>{:else if run.kind === 'code'}<strong
-      class="code">{run.text}</strong
-    >{:else}{run.text}{/if}{/each}
+      class="code"
+    >
+      {run.text}
+    </strong>{:else}{run.text}{/if}{/each}
 
 <style>
   .lead {

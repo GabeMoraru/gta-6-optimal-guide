@@ -39,7 +39,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 const numberOrNull = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const trueKeys = (value: unknown): Record<string, true> =>
-  isRecord(value) ? Object.fromEntries(Object.keys(value).filter((key) => value[key]).map((key) => [key, true])) : {};
+  isRecord(value)
+    ? Object.fromEntries(
+        Object.keys(value)
+          .filter((key) => value[key])
+          .map((key) => [key, true]),
+      )
+    : {};
 const parseTime = (value: unknown) =>
   typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) || null : null;
 

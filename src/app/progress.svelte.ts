@@ -30,8 +30,7 @@ export function setStepDone(step: Step, done: boolean, {offerUndo = true} = {}) 
   haptic();
   // finishing a chapter's last mission: the celebration
   const finishedChapter = stepById(before.storyStepId).chapter;
-  const celebrate =
-    done && finishedChapter != null && (stepById(value.storyStepId).chapter ?? 0) > finishedChapter;
+  const celebrate = done && finishedChapter != null && (stepById(value.storyStepId).chapter ?? 0) > finishedChapter;
   // the celebration says what's next itself; marking it not done again is the undo
   if (celebrate) navigator.push({screen: 'chapterDone', chapter: finishedChapter});
   if (!offerUndo || celebrate) return;
@@ -97,7 +96,7 @@ export const backupText = () =>
   JSON.stringify(
     {
       app: 'leonida-route',
-      savedAt: new Date().toISOString(),
+      savedAt: new Date(Date.now()).toISOString(), // eslint-disable-line svelte/prefer-svelte-reactivity
       progress: $state.snapshot(progressDocument.value),
       preferences: $state.snapshot(preferencesDocument.value),
     },

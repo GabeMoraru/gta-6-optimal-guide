@@ -125,7 +125,9 @@
       0 -18px 50px rgb(0 0 0 / 0.55);
     padding-bottom: var(--bottom-clear);
   }
+  /* the sheet is a flex column: a tall body must never squash the grabber or the head */
   .grabber {
+    flex: none;
     display: grid;
     place-items: center;
     height: 24px;
@@ -138,6 +140,7 @@
     background: var(--color-text-faint);
   }
   .head {
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: space-between;

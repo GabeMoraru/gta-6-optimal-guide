@@ -1,6 +1,7 @@
 <!-- "Where are you in the story?": every story mission by chapter, the current one in yellow and scrolled into view.
      A tap moves "You are here" there and closes. -->
 <script lang="ts">
+  import {centerInScroller} from '../parts/centerInScroller.ts';
   import {currentStoryStep, isStepDone, progressDocument, setStoryStep} from '../../app/progress.svelte.ts';
   import type {SheetProps} from '../../kit/sheets.svelte.ts';
   import {CHAPTERS, STORY_STEPS} from '../../model/guide.ts';
@@ -21,8 +22,7 @@
     close();
   }
   /** the current mission sits in the middle of the sheet on open */
-  const scrollToCurrent = (list: HTMLElement) =>
-    list.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({block: 'center'});
+  const scrollToCurrent = (list: HTMLElement) => centerInScroller(list.querySelector('[aria-current="step"]'));
 </script>
 
 <p class="note">Steps before it count as behind you; tick them done any time.</p>

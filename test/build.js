@@ -121,7 +121,7 @@ try {
   await page.reload();
   await page.waitForSelector(HOME, {timeout: 15000});
   await page.click('#tab-lists');
-  await page.waitForSelector('[data-screen=lists] [data-set]', {timeout: 15000});
+  await page.waitForSelector('[data-screen=lists] [data-row^="set-"]', {timeout: 15000});
   await page.click('#tab-route');
   await page.waitForSelector(HOME, {timeout: 15000});
   assert.deepEqual(errors, []);

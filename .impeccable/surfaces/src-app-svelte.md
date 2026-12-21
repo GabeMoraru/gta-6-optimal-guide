@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "src-app-svelte"
-primary_target: "src/App.svelte"
+slug: 'src-app-svelte'
+primary_target: 'src/App.svelte'
 related_targets: []
 ---
 
@@ -29,9 +29,11 @@ Raises: (Saville catalog, declined) only the current step carries full ink; ever
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
 ## Signature interactions (overdrive candidates)
+
 1. Scratch-to-reveal spoilers (canvas foil, thumb rubs, auto-clears at ~55%, haptic ticks).
 2. Mark done: rubber stamp lands on the ticket, next ticket slides up (View Transition shared element), the chapter stub's count ticks.
 3. Map: the Leonida poster with pinch/pan, pins as ink dots, tap a step → camera flies to its pin.
 
 ## Open decisions (owner)
+
 - Name "Leonida Route" inferred; Firebase sync off until owner sets it up.

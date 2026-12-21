@@ -30,6 +30,9 @@ export function searchHaystackOf(step: Step): string {
   return haystack;
 }
 
+/** every filter off */
+export const noFilters = (): StepFilters => ({types: [], who: 'all', hideDone: false, onlyMissables: false});
+
 /** how many filters are on (the badge on the Filter button) */
 export const activeFilterCount = (filters: StepFilters) =>
   filters.types.length + Number(filters.who !== 'all') + Number(filters.hideDone) + Number(filters.onlyMissables);

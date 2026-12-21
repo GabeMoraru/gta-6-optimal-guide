@@ -23,9 +23,9 @@ export interface Endings {
 }
 export const STORY_CHAPTERS = storyData.chapters as StoryChapter[];
 export const CHARACTERS = storyData.characters as Character[];
-export const ENDINGS = storyData.endings as Endings;
+export const ENDINGS = storyData.endings;
 export const STORY_POINTS_OF_NO_RETURN = storyData.pointsOfNoReturn as {beforeMission: string; whatYouLose: string}[];
-export const STORY_SOURCES = storyData.sources as string[];
+export const STORY_SOURCES = storyData.sources;
 export const chapterTitle = (chapterNumber: number) =>
   STORY_CHAPTERS.find((chapter) => chapter.n === chapterNumber)?.title ?? null;
 export const storyChapterByNumber = (chapterNumber: number) =>

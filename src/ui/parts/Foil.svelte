@@ -1,18 +1,21 @@
 <!-- A spoiler under scratch-off foil. The text is laid out in place (so wrapping never shifts when it's revealed) and
      covered by silver foil painted on a canvas, line fragment by line fragment, so the words around it stay readable.
      Rub it with a thumb to scratch it off (a vertical drag still scrolls the page); past about half scratched the rest
-     flakes away. A tap sweeps it off for you. Enter/Space reveal from the keyboard; screen readers hear "Spoiler".
+     flakes away. A tap sweeps it off for you. The words show through blurred where the foil is gone and sharpen as it
+     clears; other foil with the same spoiler develops in at the same moment. Enter/Space reveal from the keyboard; screen readers hear "Spoiler".
      Revealed foil stays revealed (progress.revealed), or none shows with the "Show story outcomes" setting. -->
 <script lang="ts">
   import {isRevealed, reveal} from '../../app/progress.svelte.ts';
   import {haptic} from '../../kit/haptics.ts';
-  import {reducedMotion} from '../../kit/motion.ts';
+  import {DURATION, REDUCED_FADE_MS, reducedMotion} from '../../kit/motion.ts';
+  import {cubicOut} from 'svelte/easing';
+  import type {TransitionConfig} from 'svelte/transition';
   import {createFoilScratch} from './foilScratch.ts';
 
   let {text, spoilerKey}: {text: string; spoilerKey: string} = $props();
   const revealed = $derived(isRevealed(spoilerKey));
-  /** this instance was just scratched: the text develops in instead of appearing */
-  let justRevealed = $state(false);
+  /** this instance was just scratched: its words already showed through, only the ink settles */
+  let justRevealed = false;
   let scratch: ReturnType<typeof createFoilScratch> | null = null;
 
   function finish() {
@@ -25,6 +28,10 @@
     if (revealed) return;
     scratch = createFoilScratch(wrap, {
       onProgressTick: () => haptic(),
+      // a sweep sharpens the words as it goes; never start over once it has
+      onUncover: (phase) => {
+        if (wrap.dataset.uncover !== 'sweep') wrap.dataset.uncover = phase;
+      },
       onCleared: finish,
       reduced: reducedMotion.matches,
     });
@@ -34,6 +41,26 @@
     };
   }
 
+  // the revealed words' tint (.revealed): the settling ink ends on it
+  const REVEALED_TINT = 'color-mix(in srgb, var(--color-accent) 12%, transparent)';
+  /** in: foil revealed elsewhere develops in (blurred to sharp); scratched here, the shown words' ink settles */
+  const develop = (_node: Element): TransitionConfig => {
+    if (reducedMotion.matches)
+      return {duration: REDUCED_FADE_MS, css: (t) => `opacity:${justRevealed ? 1 : 0.3 + 0.7 * t}`};
+    if (justRevealed)
+      return {
+        duration: DURATION.base,
+        easing: cubicOut,
+        css: (t) =>
+          `background-color:color-mix(in srgb, var(--foil-mid) ${Math.round((1 - t) * 60)}%, ${REVEALED_TINT})`,
+      };
+    return {
+      duration: DURATION.slow,
+      easing: cubicOut,
+      css: (t) => `filter:blur(${(1 - t) * 5}px);opacity:${0.25 + 0.75 * t}`,
+    };
+  };
+
   function onKeydown(event: KeyboardEvent) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -42,7 +69,7 @@
 </script>
 
 {#if revealed}
-  <span class={['revealed', justRevealed && 'developing']}>{text}</span>
+  <span class="revealed" in:develop>{text}</span>
 {:else}
   <span
     class="foilWrap"
@@ -51,13 +78,18 @@
     aria-label="Spoiler, hidden. Scratch or press to reveal"
     onkeydown={onKeydown}
     {@attach foil}
-    ><span class="hiddenText" aria-hidden="true">{text}</span></span
   >
+    <span class="hiddenText" aria-hidden="true">{text}</span>
+  </span>
 {/if}
 
 <style>
   .foilWrap {
     position: relative;
+    /* a 44 px tall rub/tap box around the line (inline padding moves no text); the foil paints the text box only */
+    padding: 13px 3px;
+    margin: 0 -3px;
+    background-clip: content-box;
     border-radius: 4px;
     /* the canvas paints the foil; until it does (or with no canvas) a flat silver stands in */
     background: var(--foil-mid);
@@ -84,19 +116,23 @@
     -webkit-box-decoration-break: clone;
     background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   }
-  .developing {
-    animation: develop var(--duration-slow) var(--ease-out);
+  /* under the foil being scratched the words show through, blurred; a sweep or the last flakes sharpen them */
+  .foilWrap:global([data-uncover]) .hiddenText {
+    color: inherit;
+    filter: blur(4px);
   }
-  @keyframes develop {
+  .foilWrap:global([data-uncover='sweep']) .hiddenText {
+    animation: sharpen var(--duration-slow) var(--ease-out) forwards;
+  }
+  .foilWrap:global([data-uncover='clear']) .hiddenText {
+    animation: sharpen var(--duration-base) var(--ease-out) forwards;
+  }
+  @keyframes sharpen {
     from {
-      filter: blur(5px);
-      opacity: 0.25;
-      background: color-mix(in srgb, var(--foil-mid) 60%, transparent);
+      filter: blur(4px);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .developing {
-      animation-duration: 150ms;
+    to {
+      filter: none;
     }
   }
 </style>

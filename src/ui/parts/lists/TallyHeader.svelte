@@ -12,7 +12,10 @@
   const complete = $derived(target > 0 && value >= target);
 </script>
 
-<div class={['tally', 'ticket', 'guilloche', complete && 'complete']} style:--ink="color-mix(in srgb, var(--color-success) 45%, var(--color-surface))">
+<div
+  class={['tally', 'ticket', 'guilloche', complete && 'complete']}
+  style:--ink="color-mix(in srgb, var(--color-success) 45%, var(--color-surface))"
+>
   <p class="numerals">
     <span class="serial value" {@attach pulse(value)}>{value}</span><span class="serial target">/{target}</span>
     <span class="verb">{verb}</span>

@@ -1,8 +1,9 @@
-<!-- A collapsible card: a header button (title, a count, a turning chevron) that folds its body open and shut. -->
+<!-- A collapsible card: a header button (title, a count, a turning chevron) that folds its body open and shut (in a
+     column with glideOnReflow, so the cards below slide with it). -->
 <script lang="ts">
   import type {Snippet} from 'svelte';
-  import {fold} from '../../../kit/transitions.ts';
   import Icon from '../Icon.svelte';
+  import {unfold} from '../unfold.ts';
 
   let {
     title,
@@ -22,7 +23,7 @@
     </button>
   </h3>
   {#if open}
-    <div class="body" id="{id}-body" transition:fold>
+    <div class="body" id="{id}-body" in:unfold out:unfold>
       <div class="inner">{@render children()}</div>
     </div>
   {/if}

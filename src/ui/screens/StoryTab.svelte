@@ -1,18 +1,12 @@
 <!-- The Story tab: the whole story at a glance in four sections behind one segmented control: the chapters so far
      (and the cast), the best-ending tracker, money, and the cheat sheet. -->
-<script module lang="ts">
-  type StorySection = 'story' | 'ending' | 'money' | 'tips';
-  const SECTIONS: {name: StorySection; label: string}[] = [
-    {name: 'story', label: 'Story'},
-    {name: 'ending', label: 'Ending'},
-    {name: 'money', label: 'Money'},
-    {name: 'tips', label: 'Tips'},
-  ];
-  // the section stays picked while the app is open (switching tabs and back)
-  const picked = $state({section: 'story' as StorySection});
-</script>
 
 <script lang="ts">
+  import {
+    STORY_SECTIONS as SECTIONS,
+    storySection as picked,
+    type StorySection,
+  } from '../parts/story/storySection.svelte.ts';
   import {haptic} from '../../kit/haptics.ts';
   import {rise} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
@@ -22,6 +16,7 @@
   import EndingTracker from '../parts/story/EndingTracker.svelte';
   import FoldCard from '../parts/story/FoldCard.svelte';
   import MoneyPanel from '../parts/story/MoneyPanel.svelte';
+  import {glideOnReflow} from '../parts/glideOnReflow.ts';
 
   const pickedIndex = $derived(SECTIONS.findIndex((section) => section.name === picked.section));
   function pick(section: StorySection) {
@@ -48,7 +43,7 @@
 
   <div class="stage">
     {#key picked.section}
-      <div class="section" in:rise={{y: 14}} out:rise={{y: -8, duration: 160}}>
+      <div class="section" in:rise={{y: 14}} out:rise={{y: -8, duration: 160}} {@attach glideOnReflow}>
         {#if picked.section === 'story'}
           <h2 class="sectionLabel">Previously on…</h2>
           <ChapterTimeline />

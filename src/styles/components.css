@@ -335,11 +335,11 @@ ol.bullets > li::before {
   box-shadow: var(--shadow-raised);
 }
 
-/* an inline text link-button */
+/* an inline text link-button: inline padding grows its tap box to 44 px without moving the lines around it */
 .linkButton {
   display: inline;
   min-height: var(--tap-min);
-  padding: 0;
+  padding: 13px 0;
   border: 0;
   background: none;
   color: var(--color-accent);
@@ -376,4 +376,13 @@ ol.bullets > li::before {
 /* the toast rises above the tab bar (kit/ui/ToastHost.svelte sits at --bottom-clear; :not(#_) outranks its scope) */
 .toast:not(#_) {
   bottom: calc(var(--bottom-clear) + var(--tab-bar-height) + var(--keyboard-inset, 0px) + var(--space-2));
+}
+
+/* reduced motion: whatever still transitions (colors, opacity) settles within the short fade the kit allows */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--duration-fast) !important;
+  }
 }

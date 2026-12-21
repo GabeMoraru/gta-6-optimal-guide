@@ -4,10 +4,11 @@
 <script lang="ts">
   import {navigator} from '../../app/navigation.svelte.ts';
   import {isStepDone, progressDocument, toggleStepDone} from '../../app/progress.svelte.ts';
-  import {pulse} from '../../kit/transitions.ts';
+  import {popIn, popOut, pulse} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {stepById, trophiesForStep} from '../../model/guide.ts';
-  import {maskSpoilers, splitSentences, toBullets} from '../../model/text.ts';
+  import {tipBullets} from '../../model/stepText.ts';
+  import {maskSpoilers, toBullets} from '../../model/text.ts';
   import Icon from '../parts/Icon.svelte';
   import Rich from '../parts/Rich.svelte';
   import ApproachGrid from '../parts/step/ApproachGrid.svelte';
@@ -17,86 +18,105 @@
   import StepFooter from '../parts/step/StepFooter.svelte';
   import StepMap from '../parts/step/StepMap.svelte';
   import StepTicket from '../parts/step/StepTicket.svelte';
-  import {stepTitleTransitionName} from '../parts/transitionNames.ts';
+  import {stepScreenTitleTransitionName} from '../parts/transitionNames.ts';
+  import {glideOnReflow} from '../parts/glideOnReflow.ts';
 
   let {stepId}: {stepId: string} = $props();
   const step = $derived(stepById(stepId));
   const done = $derived(isStepDone(step.id));
   const where = $derived(toBullets(step.where, {listSeparator: true}));
-  // a tip's sentences become bullets; its "→" stays inline (only Where is a route)
-  const tips = $derived(step.tips.flatMap((tip) => splitSentences(tip).map((sentence) => sentence.replace(/\.$/, ''))));
+  const tips = $derived(tipBullets(step.tips));
   const reward = $derived(toBullets(step.reward));
   const trophies = $derived(trophiesForStep(step.id));
+  let ticketActionInView = $state(true);
+  /** follows the ticket's own Mark done button: in view (below the top bar) or scrolled away */
+  function watchTicketAction(wrapper: HTMLElement) {
+    const button = wrapper.querySelector('#markStepDone');
+    if (!button) return;
+    const TOP_BAR_PX = 100;
+    const observer = new IntersectionObserver(([entry]) => (ticketActionInView = entry.isIntersecting), {
+      rootMargin: `-${TOP_BAR_PX}px 0px 0px 0px`,
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }
 </script>
 
 <Screen
   id="step"
   title={maskSpoilers(step.t, step.id)}
   largeTitle
-  titleTransitionName={stepTitleTransitionName(step.id)}
+  titleTransitionName={stepScreenTitleTransitionName(step.id)}
   onback={() => navigator.pop()}
 >
   {#snippet actions()}
-    <button
-      class={['barButton', 'barDone', done && 'isDone']}
-      id="markStepDoneBar"
-      aria-label={done ? 'Mark not done' : 'Mark done'}
-      aria-pressed={done}
-      onclick={() => toggleStepDone(step)}
-      {@attach pulse(done)}
-    >
-      <Icon name="check" />
-    </button>
+    <!-- the ticket's Mark done, echoed in the bar once it has scrolled away (never two at once) -->
+    {#if !ticketActionInView}
+      <button
+        class={['barButton', 'barDone', done && 'isDone']}
+        id="markStepDoneBar"
+        aria-label={done ? 'Mark not done' : 'Mark done'}
+        aria-pressed={done}
+        onclick={() => toggleStepDone(step)}
+        {@attach pulse(done)}
+        in:popIn
+        out:popOut
+      >
+        <Icon name="check" />
+      </button>
+    {/if}
   {/snippet}
 
-  <StepTicket {step} />
-  <MissCallout {step} />
-  <StepMap {step} />
+  <div class="column" {@attach glideOnReflow}>
+    <div {@attach watchTicketAction}><StepTicket {step} /></div>
+    <MissCallout {step} />
+    <StepMap {step} />
 
-  {#if where.items.length}
-    <section>
-      <h2 class="sectionLabel">Where</h2>
-      <Bullets items={where.items} ordered={where.ordered} ownerId={step.id} />
-    </section>
-  {/if}
+    {#if where.items.length}
+      <section>
+        <h2 class="sectionLabel">Where</h2>
+        <Bullets items={where.items} ordered={where.ordered} ownerId={step.id} />
+      </section>
+    {/if}
 
-  <BringList {step} />
-  <ApproachGrid {step} />
+    <BringList {step} />
+    <ApproachGrid {step} />
 
-  {#if tips.length}
-    <section>
-      <h2 class="sectionLabel">Tips</h2>
-      <Bullets items={tips} ownerId={step.id} />
-    </section>
-  {/if}
+    {#if tips.length}
+      <section>
+        <h2 class="sectionLabel">Tips</h2>
+        <Bullets items={tips} ownerId={step.id} />
+      </section>
+    {/if}
 
-  {#if reward.items.length}
-    <section>
-      <h2 class="sectionLabel">Reward</h2>
-      <div class="reward"><Bullets items={reward.items} ownerId={step.id} /></div>
-    </section>
-  {/if}
+    {#if reward.items.length}
+      <section>
+        <h2 class="sectionLabel">Reward</h2>
+        <div class="reward"><Bullets items={reward.items} ownerId={step.id} /></div>
+      </section>
+    {/if}
 
-  {#if trophies.length}
-    <section>
-      <h2 class="sectionLabel">Trophies</h2>
-      <ul class="trophies">
-        {#each trophies as trophy (trophy.id)}
-          <li>
-            <button class="trophy" onclick={() => navigator.push({screen: 'trophies'})}>
-              <span class={['medal', trophy.tier]}><Icon name="trophy" /></span>
-              <span class="name"><Rich text={trophy.name} ownerId={trophy.id} emphasis={false} /></span>
-              <span class="tier">
-                {trophy.tier}{#if progressDocument.value.trophies[trophy.id]}<Icon name="check" />{/if}
-              </span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
+    {#if trophies.length}
+      <section>
+        <h2 class="sectionLabel">Trophies</h2>
+        <ul class="trophies">
+          {#each trophies as trophy (trophy.id)}
+            <li>
+              <button class="trophy" onclick={() => navigator.push({screen: 'trophies'})}>
+                <span class={['medal', trophy.tier]}><Icon name="trophy" /></span>
+                <span class="name"><Rich text={trophy.name} ownerId={trophy.id} emphasis={false} /></span>
+                <span class="tier">
+                  {trophy.tier}{#if progressDocument.value.trophies[trophy.id]}<Icon name="check" />{/if}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
-  <StepFooter {step} />
+    <StepFooter {step} />
+  </div>
 </Screen>
 
 <style>

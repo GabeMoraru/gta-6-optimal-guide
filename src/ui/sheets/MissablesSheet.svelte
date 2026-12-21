@@ -4,7 +4,7 @@
   import {progressDocument} from '../../app/progress.svelte.ts';
   import type {SheetProps} from '../../kit/sheets.svelte.ts';
   import {fold, pulse, rise} from '../../kit/transitions.ts';
-  import {STEPS, shortTitle, type Step} from '../../model/guide.ts';
+  import {STEPS, isTimed, shortTitle, type Step} from '../../model/guide.ts';
   import {missStateOf, nextPointOfNoReturn, urgentMissables} from '../../model/story.ts';
   import Icon from '../parts/Icon.svelte';
   import SheetStepList from '../parts/sheets/SheetStepList.svelte';
@@ -20,6 +20,8 @@
     const state = missStateOf(progressDocument.value, step);
     switch (state?.kind) {
       case 'closes':
+        // the header already names the next point of no return: say only what closes sooner
+        if (state.closer === ponr) return isTimed(step) ? 'Timed: do it before the story moves on' : '';
         return state.storyStepsAway === 0
           ? `Closes at ${shortTitle(state.closer)}: that's your current mission`
           : `Closes at ${shortTitle(state.closer)} · ${state.storyStepsAway} ${state.storyStepsAway === 1 ? 'mission' : 'missions'} away`;

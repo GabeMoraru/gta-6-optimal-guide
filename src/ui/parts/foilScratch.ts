@@ -15,6 +15,8 @@ const FADE_MS = 240;
 interface Options {
   /** a haptic tick as the scratching passes each quarter */
   onProgressTick: () => void;
+  /** the text under the foil starts to show: a first rub ('scratch'), a tap's sweep, or the last flakes ('clear') */
+  onUncover: (phase: 'scratch' | 'sweep' | 'clear') => void;
   /** the foil is gone: reveal for good */
   onCleared: () => void;
   /** reduced motion: a tap or rub clears at once, no sweep */
@@ -27,7 +29,7 @@ const token = (element: Element, name: string) => {
   return value;
 };
 
-export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onCleared, reduced}: Options) {
+export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onUncover, onCleared, reduced}: Options) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const context = canvas.getContext('2d');
@@ -68,7 +70,21 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onCleared,
     canvas.width = Math.ceil(width * pixelRatio);
     canvas.height = Math.ceil(height * pixelRatio);
     context!.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    fragments = lineBoxes.map((rect) => new DOMRect(rect.left - box.left, rect.top - box.top, rect.width, rect.height));
+    // the wrap's padding is a bigger rub/tap box, not foil: paint and count only the text's own box
+    const style = getComputedStyle(wrap);
+    const padTop = parseFloat(style.paddingTop) || 0,
+      padBottom = parseFloat(style.paddingBottom) || 0,
+      padLeft = parseFloat(style.paddingLeft) || 0,
+      padRight = parseFloat(style.paddingRight) || 0;
+    fragments = lineBoxes.map(
+      (rect) =>
+        new DOMRect(
+          rect.left - box.left + padLeft,
+          rect.top - box.top + padTop,
+          Math.max(1, rect.width - padLeft - padRight),
+          Math.max(1, rect.height - padTop - padBottom),
+        ),
+    );
     cells = new Set();
     scratched = new Set();
     for (const rect of fragments)
@@ -150,6 +166,7 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onCleared,
     if (finished) return;
     finished = true;
     if (reduced) return onCleared();
+    onUncover('clear');
     const fade = canvas.animate(
       [
         {opacity: 1, filter: 'blur(0)', transform: 'none'},
@@ -164,6 +181,7 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onCleared,
   function sweep() {
     if (finished) return;
     if (reduced) return clear();
+    onUncover('sweep');
     const started = performance.now();
     const path: [number, number][] = fragments.flatMap((rect) => {
       const zigs = Math.max(2, Math.round(rect.width / 26));
@@ -200,7 +218,10 @@ export function createFoilScratch(wrap: HTMLElement, {onProgressTick, onCleared,
     if (!last || finished) return;
     const point = local(event);
     travel += Math.hypot(point[0] - last[0], point[1] - last[1]);
-    if (travel > TAP_TRAVEL_PX) scratchLine(last, point);
+    if (travel > TAP_TRAVEL_PX) {
+      if (!scratched.size) onUncover('scratch');
+      scratchLine(last, point);
+    }
     last = point;
   }
   function onUp() {

@@ -7,3 +7,4 @@ test-results/
 # agents' git worktrees, and each person's own Claude Code settings
 .claude/worktrees/
 .claude/settings.local.json
+.impeccable/hook.cache.json

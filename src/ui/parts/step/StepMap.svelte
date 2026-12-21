@@ -7,6 +7,7 @@
   import {pointOf, shortTitle, type Step} from '../../../model/guide.ts';
   import {districtNameOf, hasRegionMap} from '../../../model/stepMap.ts';
   import Icon from '../Icon.svelte';
+  import {glideOnReflow} from '../glideOnReflow.ts';
   import RegionMap from './RegionMap.svelte';
   import StreetView from './StreetView.svelte';
 
@@ -41,6 +42,8 @@
   );
   const viewForSpot = (spotNumber: number) => views.findIndex((each) => each.focus === spotNumber);
   const pinChip = $derived(views.length > 1 && views[0].focus === 'pin');
+  // the location line says what the map shows: it changes with the level and the street view
+  const locationKey = $derived(level === 'street' && view ? view.img : 'region');
 
   function showView(index: number) {
     viewIndex = index;
@@ -49,14 +52,17 @@
 </script>
 
 {#if shown}
-  <section class="stepMap" aria-label="Map">
-    {#if views.length}
-      <div class="segmented levels" role="radiogroup" aria-label="Map detail" in:rise={{y: 6}}>
-        {#each [['street', 'Street'], ['region', 'Region']] as const as [key, label] (key)}
-          <button role="radio" aria-checked={level === key} onclick={() => (chosenLevel = key)}>{label}</button>
-        {/each}
-      </div>
-    {/if}
+  <section class="stepMap" {@attach glideOnReflow}>
+    <div class="head">
+      <h2 class="sectionLabel">Map</h2>
+      {#if views.length}
+        <div class="segmented levels" role="radiogroup" aria-label="Map detail" in:rise={{y: 6}}>
+          {#each [['street', 'Street'], ['region', 'Region']] as const as [key, label] (key)}
+            <button role="radio" aria-checked={level === key} onclick={() => (chosenLevel = key)}>{label}</button>
+          {/each}
+        </div>
+      {/if}
+    </div>
 
     <div class={['box', loading && 'skeleton']}>
       {#if !loading}
@@ -72,19 +78,21 @@
       {/if}
     </div>
 
-    <p class="location">
-      {#if level === 'street' && view}
-        <span class="label"><Icon name="pin" />{view.focus === 'pin' ? pinLabel : spotLabel(view.focus)}</span>
-        {#if view.road}<span>near {view.road}</span>{/if}
-        {#if view.focus === 'pin'}<span>exact start</span>{/if}
-      {:else if position?.pos}
-        <span class="label"><Icon name="pin" />{pinLabel}</span><span>exact start</span>
-      {:else if spots.length}
-        <span class="label">{spots.length} exact spot{spots.length > 1 ? 's' : ''}</span>
-      {:else}
-        <span class="label approximate">Approx. area: {districtNameOf(step)}</span><span>exact spot unknown</span>
-      {/if}
-    </p>
+    {#key locationKey}
+      <p class="location" in:rise={{y: 4}}>
+        {#if level === 'street' && view}
+          <span class="label"><Icon name="pin" />{view.focus === 'pin' ? pinLabel : spotLabel(view.focus)}</span>
+          {#if view.road}<span>near {view.road}</span>{/if}
+          {#if view.focus === 'pin'}<span>exact start</span>{/if}
+        {:else if position?.pos}
+          <span class="label"><Icon name="pin" />{pinLabel}</span><span>exact start</span>
+        {:else if spots.length}
+          <span class="label">{spots.length} exact spot{spots.length > 1 ? 's' : ''}</span>
+        {:else}
+          <span class="label approximate">Approx. area: {districtNameOf(step)}</span><span>exact spot unknown</span>
+        {/if}
+      </p>
+    {/key}
 
     {#if spots.length && spots.length <= 8}
       <div class="spots">
@@ -135,10 +143,19 @@
   .stepMap {
     display: grid;
     gap: var(--space-2);
-    margin-top: var(--space-5);
+    margin-top: var(--space-3);
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 48px;
+  }
+  .head .sectionLabel {
+    margin-bottom: var(--space-1);
   }
   .levels {
-    justify-self: end;
     width: 180px;
   }
   .levels button {

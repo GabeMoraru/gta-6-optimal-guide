@@ -15,7 +15,7 @@
   const complete = $derived(target > 0 && found >= target);
 </script>
 
-<button class={['spot', complete && 'complete']} data-row={rowId} onclick={onopen}>
+<button class={['spot', complete && 'complete', found === 0 && 'untouched']} data-row={rowId} onclick={onopen}>
   <span class="numeralField" aria-hidden="true">
     {#if complete}
       <svg class="stamp" viewBox="0 0 24 24" in:popIn out:popOut><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
@@ -58,10 +58,17 @@
     margin: calc(var(--space-3) * -1) 0;
     color: var(--color-success);
     background: color-mix(in srgb, var(--color-success) 9%, var(--color-surface));
-    transition: background-color var(--duration-base) var(--ease-out);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
   }
   .found {
     font: 900 26px/1 var(--font-family-display);
+  }
+  /* lime means found: a set with nothing found yet prints in plain stock */
+  .untouched .numeralField {
+    color: var(--color-text-faint);
+    background: var(--color-surface-raised);
   }
   .complete .numeralField {
     background: var(--color-success);

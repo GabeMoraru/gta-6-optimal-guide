@@ -5,20 +5,9 @@ import positionsData from './data/positions.json' with {type: 'json'};
 import routeData from './data/route.json' with {type: 'json'};
 import trophiesData from './data/trophies.json' with {type: 'json'};
 import {chapterTitle} from './storyArc.ts';
-import type {
-  Approach,
-  CheatCard,
-  ExactPosition,
-  Group,
-  MapCalibration,
-  Point,
-  RouteStep,
-  StepType,
-  Trophy,
-  Who,
-} from './types.ts';
+import type {Approach, CheatCard, ExactPosition, Group, Point, RouteStep, StepType, Trophy, Who} from './types.ts';
 
-export const MAP_CALIBRATION = routeData.calibration as MapCalibration;
+export const MAP_CALIBRATION = routeData.calibration;
 export const PLACES = routeData.places as unknown as Record<string, Point>;
 export const GROUPS = routeData.groups as Group[];
 export const STEP_TYPES = routeData.types as unknown as Record<StepType, {label: string}>;
@@ -130,8 +119,16 @@ export function pointOf(step: Step): Point | null {
   return step.position?.pos ?? areaPointOf(step) ?? (spot ? [spot[0], spot[1]] : null);
 }
 /** "THE CARTEL HEIST: go for Perfect" → "THE CARTEL HEIST" */
-export const shortTitle = (step: RouteStep) => step.t.replace(/:.*$/, '');
-export const isTimed = (step: RouteStep) => step.t.includes('⏳') || /^TIMED/.test(step.miss ?? '');
+export function shortTitle(step: RouteStep) {
+  const title = step.t.replace(/:.*$/, '');
+  // a title shouted in capitals in the data reads as body copy in title case; the display face adds emphasis itself
+  return title === title.toUpperCase()
+    ? title
+        .toLowerCase()
+        .replace(/(^|[\s(-])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase())
+    : title;
+}
+export const isTimed = (step: RouteStep) => /^TIMED/.test(step.miss ?? '');
 /** does someone playing as `who` see this step? (Jason sees J, JL and either) */
 export const playableBy = (step: RouteStep, who: 'all' | 'J' | 'L') =>
   who === 'all' || step.who === who || step.who === 'any' || step.who === 'JL';

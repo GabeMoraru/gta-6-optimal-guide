@@ -1,9 +1,12 @@
 <!-- One chapter of the route: its ink band, then each group as a section with its steps in play order. Opens scrolled
      to the current mission when the player is in this chapter. -->
 <script lang="ts">
+  import {centerInScroller} from '../parts/centerInScroller.ts';
+  import {chapterInk} from '../parts/chapterInk.ts';
   import {navigator} from '../../app/navigation.svelte.ts';
   import {currentStoryStep, progressDocument} from '../../app/progress.svelte.ts';
-  import {reveal as revealList} from '../../kit/transitions.ts';
+  import {pulse, reveal as revealList} from '../../kit/transitions.ts';
+  import {untrack} from 'svelte';
   import Screen from '../../kit/ui/Screen.svelte';
   import {CHAPTERS, STEPS} from '../../model/guide.ts';
   import {countDone, isPassed} from '../../model/story.ts';
@@ -13,9 +16,7 @@
 
   let {chapterKey}: {chapterKey: string} = $props();
   const chapter = $derived(CHAPTERS.find((each) => each.key === chapterKey) ?? CHAPTERS[0]);
-  const ink = $derived(
-    chapter.number == null || chapter.number > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${chapter.number})`,
-  );
+  const ink = $derived(chapterInk(chapter.number));
   const sections = $derived(
     chapter.groups.map((group) => {
       const steps = STEPS.filter((step) => step.g === group.id);
@@ -27,10 +28,10 @@
     chapter.number != null && chapter.number < (currentStoryStep().chapter ?? 0) && chapter.number !== 99,
   );
 
-  /** brings the current mission's row into view on open */
+  /** brings the current mission's row into view on open (only then: marking it done must not scroll the list) */
   function scrollToCurrent(list: HTMLElement) {
-    const row = list.querySelector<HTMLElement>(`[data-step="${CSS.escape(currentStoryStep().id)}"]`);
-    if (row) row.scrollIntoView({block: 'center'});
+    const currentStepId = untrack(() => currentStoryStep().id);
+    centerInScroller(list.querySelector(`[data-step="${CSS.escape(currentStepId)}"]`));
   }
 </script>
 
@@ -43,7 +44,7 @@
   <div class="sections" {@attach scrollToCurrent}>
     {#each sections as { group, steps, done, total } (group.id)}
       <section class="section">
-        <h2 class="sectionLabel">{group.name}<span class="count">{done}/{total}</span></h2>
+        <h2 class="sectionLabel">{group.name}<span class="count" {@attach pulse(done)}>{done}/{total}</span></h2>
         {#if group.note}<p class="note">{group.note}</p>{/if}
         <div class="rows ticket" {@attach revealList}>
           {#each steps as step (step.id)}

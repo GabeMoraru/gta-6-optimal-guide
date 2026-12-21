@@ -1,6 +1,7 @@
 <!-- The ticket book's stubs: one per chapter, its ink as a flat field, done/total in serial numerals, and the chapter
      the player is in marked. Torn along perforations. -->
 <script lang="ts">
+  import {chapterInk} from './chapterInk.ts';
   import {navigator} from '../../app/navigation.svelte.ts';
   import {currentStoryStep, progressDocument} from '../../app/progress.svelte.ts';
   import {CHAPTERS, stepsOfChapter, type Chapter} from '../../model/guide.ts';
@@ -12,8 +13,7 @@
   /** a story chapter the player has moved past (post-game and any-time chapters never are) */
   const isBehind = (chapter: Chapter) =>
     chapter.number != null && chapter.number !== 99 && chapter.number < currentChapterNumber;
-  const inkOf = (chapter: Chapter) =>
-    chapter.number == null || chapter.number > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${chapter.number})`;
+  const inkOf = (chapter: Chapter) => chapterInk(chapter.number);
   const numeralOf = (chapter: Chapter) =>
     chapter.number == null ? '∞' : chapter.number === 99 ? '★' : chapter.number === 0 ? 'P' : String(chapter.number);
   const stats = $derived(

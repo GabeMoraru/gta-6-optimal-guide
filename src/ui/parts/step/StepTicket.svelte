@@ -1,6 +1,7 @@
 <!-- The step's ticket under its title: the chapter's ink band (chapter · group, serial number), who plays it, what kind
      of step it is, and the two actions: Mark done (a DONE stamp lands) and, for story missions, I'm here. -->
 <script lang="ts">
+  import {chapterInk} from '../chapterInk.ts';
   import {currentStoryStep, progressDocument, setStoryStep, toggleStepDone} from '../../../app/progress.svelte.ts';
   import {popIn, popOut, pulse} from '../../../kit/transitions.ts';
   import {reducedMotion} from '../../../kit/motion.ts';
@@ -12,16 +13,15 @@
 
   let {step}: {step: Step} = $props();
   const chapter = $derived(chapterOfGroup(step.g));
-  const ink = $derived(
-    chapter.number == null || chapter.number > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${chapter.number})`,
-  );
+  const ink = $derived(chapterInk(chapter.number));
   const doneAt = $derived(progressDocument.value.done[step.id]);
   const done = $derived(doneAt !== undefined);
   const isStory = $derived(step.type === 'story' && step.chapter != null);
   const here = $derived(currentStoryStep().id === step.id);
   const passed = $derived(!done && isPassed(progressDocument.value, step));
   const stampDate = $derived(
-    doneAt ? new Date(doneAt).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : '',
+    // 0 (or a stray tiny value) = marked before times were kept
+    doneAt > 1e12 ? new Date(doneAt).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : '',
   );
 
   /** the DONE stamp slams down: big and faint to its place, a little squash on landing */
@@ -37,13 +37,16 @@
 
 <article class="stepTicket ticket" style:--ink={ink}>
   <header class="band guilloche">
-    <span class="where">{chapter.title}<span class="group"> · {step.group.name}</span></span>
-    <span class="serial">No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span></span>
+    <span class="where">
+      <span class="chapter">{chapter.title}</span><span class="groupName">{step.group.name}</span>
+    </span>
+    <span class="serial number">
+      No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span>
+    </span>
   </header>
 
   <div class="facts">
-    <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
-    <span class="whoLabel">{WHO_LABEL[step.who]}</span>
+    <span class={['who', step.who]}>{WHO_LABEL[step.who]}</span>
     <span class="tag">{STEP_TYPES[step.type].label}</span>
     {#if passed}<span class="tag">Passed</span>{/if}
     {#if step.unv}<span class="tag">Unverified</span>{/if}
@@ -90,21 +93,33 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    height: 40px;
-    padding: 0 var(--space-4);
+    min-height: 52px;
+    padding: var(--space-2) var(--space-4);
     color: var(--color-text);
   }
   .where {
+    display: grid;
+    gap: 3px;
     min-width: 0;
+  }
+  .chapter,
+  .groupName {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .chapter {
     font: 800 15px/1 var(--font-family-display);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
-  .group {
-    color: color-mix(in srgb, var(--color-text) 72%, var(--ink));
+  .groupName {
+    font: var(--font-caption);
+    color: color-mix(in srgb, var(--color-text) 80%, var(--ink));
+  }
+  .number {
+    flex: none;
+    white-space: nowrap;
   }
   .of {
     color: var(--color-text-muted);
@@ -115,10 +130,6 @@
     align-items: center;
     gap: 6px var(--space-2);
     padding: var(--space-3) var(--space-4) 0;
-  }
-  .whoLabel {
-    font: var(--font-footnote);
-    color: var(--color-text-muted);
   }
   .actions {
     display: flex;
@@ -169,7 +180,7 @@
   /* the DONE stamp: lime ink, a double rule, set at an angle over the ticket's top right */
   .stamp {
     position: absolute;
-    top: 46px;
+    top: 58px;
     right: var(--space-3);
     pointer-events: none;
   }

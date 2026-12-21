@@ -44,7 +44,9 @@ for (let index = 1; index < STORY_STEPS.length; index++)
   assert.ok(STORY_STEPS[index].chapter >= STORY_STEPS[index - 1].chapter, 'story missions run in chapter order');
 
 // ---- the story pointer: the Mac guide's progress.json imports as it was saved
-const legacy = readBackup(JSON.stringify({done: {'bayside-sweep': true}, storyStepId: 'wtvc', money: {checking: 7000}}));
+const legacy = readBackup(
+  JSON.stringify({done: {'bayside-sweep': true}, storyStepId: 'wtvc', money: {checking: 7000}}),
+);
 assert.equal(legacy.progress.storyStepId, 'wtvc');
 assert.equal(legacy.progress.done['bayside-sweep'], 0, 'a done mark without a time imports as 0');
 assert.equal(legacy.progress.money.checking, 7000);
@@ -75,7 +77,10 @@ assert.deepEqual(toBullets('Go here → then there → done.'), {ordered: true, 
 assert.equal(toBullets('Talk to St. Mary. Then leave.').items.length, 2, 'abbreviations stay in their sentence');
 assert.match(maskSpoilers('Try to save Yago (he dies either way).', 'brother'), /\[spoiler\]/);
 const runs = textRuns('Keypad code 92665 at the garage.', 'x');
-assert.deepEqual(runs.filter((run) => run.kind === 'code').map((run) => run.text), ['92665']);
+assert.deepEqual(
+  runs.filter((run) => run.kind === 'code').map((run) => run.text),
+  ['92665'],
+);
 assert.equal(textRuns('Costs $15000 now.', 'x').filter((run) => run.kind === 'code').length, 0, 'money is no code');
 
 // ---- money and the planner

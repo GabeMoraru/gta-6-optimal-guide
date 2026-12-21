@@ -2,9 +2,9 @@
      the spoiler-safe recap; the one they're in is open; chapters ahead keep even their recap under foil. What really
      happens always sits under foil. -->
 <script lang="ts">
+  import {chapterInk} from '../chapterInk.ts';
   import {navigator} from '../../../app/navigation.svelte.ts';
   import {currentStoryStep, progressDocument} from '../../../app/progress.svelte.ts';
-  import {fold} from '../../../kit/transitions.ts';
   import {STORY_STEPS} from '../../../model/guide.ts';
   import {chapterStateOf} from '../../../model/endings.ts';
   import {countDone} from '../../../model/story.ts';
@@ -12,10 +12,12 @@
   import {toBullets} from '../../../model/text.ts';
   import Foil from '../Foil.svelte';
   import Icon from '../Icon.svelte';
+  import {glideOnReflow} from '../glideOnReflow.ts';
+  import {unfold} from '../unfold.ts';
   import Rich from '../Rich.svelte';
 
   const currentChapterNumber = $derived(currentStoryStep().chapter ?? 0);
-  const STATE_LABEL = {done: 'Done', here: 'You are here', ahead: 'Ahead'} as const;
+  const STATE_LABEL = {done: 'Behind you', here: 'You are here', ahead: 'Ahead'} as const;
   const chapters = $derived(
     STORY_CHAPTERS.map((chapter) => {
       const storySteps = STORY_STEPS.filter((step) => step.chapter === chapter.n);
@@ -25,7 +27,7 @@
         state: chapterStateOf(chapter.n, currentChapterNumber),
         done,
         total: total || chapter.missionTitles.length,
-        ink: chapter.n > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${chapter.n})`,
+        ink: chapterInk(chapter.n),
       };
     }),
   );
@@ -33,7 +35,7 @@
   let openChapters: Record<number, boolean> = $state({[currentStoryStep().chapter ?? 0]: true});
 </script>
 
-<div class="stack">
+<div class="stack" {@attach glideOnReflow}>
   {#each chapters as { chapter, state, done, total, ink }, index (chapter.n)}
     {#if index}<div class="perforation" aria-hidden="true"></div>{/if}
     <article class={['stub', state]} style:--ink={ink} data-chapter={chapter.n}>
@@ -58,7 +60,7 @@
         </button>
       </h3>
       {#if openChapters[chapter.n]}
-        <div class="body" id="chapter-{chapter.n}-body" transition:fold>
+        <div class="body" id="chapter-{chapter.n}-body" in:unfold out:unfold>
           <div class="inner">
             {#if state === 'ahead'}
               <p class="label">Recap</p>
@@ -96,6 +98,10 @@
     background: var(--color-surface);
     box-shadow: var(--shadow-raised);
     overflow: clip;
+  }
+  /* a closing body leaves the flow but stays drawn in its stub (ui/parts/unfold.ts) */
+  .stub {
+    position: relative;
   }
   .perforation {
     margin: 0;

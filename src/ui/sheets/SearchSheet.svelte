@@ -5,7 +5,7 @@
   import type {SheetProps} from '../../kit/sheets.svelte.ts';
   import {fold, popIn, popOut, pulse, rise} from '../../kit/transitions.ts';
   import {CHAPTERS, STEPS, chapterOfGroup, stepsOfChapter} from '../../model/guide.ts';
-  import {activeFilterCount, stepMatches} from '../../model/search.ts';
+  import {activeFilterCount, noFilters, stepMatches} from '../../model/search.ts';
   import {isClosed, isDone} from '../../model/story.ts';
   import Icon from '../parts/Icon.svelte';
   import FilterPanel from '../parts/sheets/FilterPanel.svelte';
@@ -32,9 +32,17 @@
       (section) => section.steps.length,
     ),
   );
-  /** a tap on a filter redraws the list (rises in); typing only updates it */
+  /** a tap on a filter (or the Filter button, which pushes the list down) redraws the list rising in; typing only
+      updates it */
   const filterSignature = $derived(
-    JSON.stringify([preferences.types, preferences.who, preferences.hideDone, preferences.onlyMissables, searching]),
+    JSON.stringify([
+      preferences.types,
+      preferences.who,
+      preferences.hideDone,
+      preferences.onlyMissables,
+      searching,
+      filtersOpen,
+    ]),
   );
 
   const focusOnOpen = (input: HTMLInputElement) => input.focus({preventScroll: true});
@@ -79,7 +87,7 @@
     <div class="results" in:rise={{y: 10, duration: 260}}>
       {#if searching}
         <h3 class="sectionLabel" aria-live="polite">
-          Results<span class="count">{results.length} of {STEPS.length}</span>
+          Results<span class="count" {@attach pulse(results.length)}>{results.length} of {STEPS.length}</span>
         </h3>
       {:else}
         <p class="hint">Search titles, places, tips, rewards and codes. Still open in this chapter:</p>
@@ -87,7 +95,9 @@
 
       {#each resultsByChapter as { chapter, steps } (chapter.key)}
         <section transition:fold>
-          <h3 class="sectionLabel">{chapter.title}<span class="count">{steps.length}</span></h3>
+          <h3 class="sectionLabel">
+            {chapter.title}<span class="count" {@attach pulse(steps.length)}>{steps.length}</span>
+          </h3>
           <SheetStepList {steps} {close} />
         </section>
       {:else}
@@ -95,9 +105,18 @@
           {#if searching}
             <p><strong>Nothing matches{query.trim() ? ` “${query.trim()}”` : ''}.</strong></p>
             <p>Try a mission name, a place like Ocean Beach, or a code.</p>
-            {#if filterCount}<p>
-                {filterCount === 1 ? 'A filter is' : `${filterCount} filters are`} on; open Filter to loosen them.
-              </p>{/if}
+            {#if filterCount}
+              <p>
+                {filterCount === 1 ? 'A filter is' : `${filterCount} filters are`} on.
+                <button
+                  class="linkButton"
+                  id="resetFiltersFromEmpty"
+                  onclick={() => Object.assign(preferences, noFilters())}
+                >
+                  Reset filters
+                </button>
+              </p>
+            {/if}
           {:else}
             <p>Nothing open in {currentChapter.title}. Try a mission name, a place like Ocean Beach, or a code.</p>
           {/if}
@@ -136,12 +155,16 @@
     color: var(--color-text-faint);
     pointer-events: none;
   }
+  .field:focus-visible {
+    outline: none;
+  }
   .field {
     min-height: var(--tap-min);
     padding-left: 40px;
     font: var(--font-body);
   }
   .filterButton {
+    position: relative;
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -163,15 +186,21 @@
     width: 20px;
     height: 20px;
   }
+  /* an iOS corner badge: appearing never shifts the field beside it */
   .badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
     display: grid;
     place-items: center;
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
     border-radius: 11px;
+    font-size: 13px;
     color: var(--color-on-accent);
     background: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-surface);
   }
   .results :global(.sectionLabel:first-child) {
     margin-top: var(--space-4);

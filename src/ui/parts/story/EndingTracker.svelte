@@ -2,7 +2,7 @@
      plays out under foil, and the points of no return with what each one takes away. -->
 <script lang="ts">
   import {openStep} from '../../../app/navigation.svelte.ts';
-  import {progressDocument} from '../../../app/progress.svelte.ts';
+  import {currentStoryStep, progressDocument} from '../../../app/progress.svelte.ts';
   import {pulse, reveal as revealList} from '../../../kit/transitions.ts';
   import {pointsOfNoReturnFor} from '../../../model/endings.ts';
   import {shortTitle} from '../../../model/guide.ts';
@@ -20,6 +20,10 @@
   const SAVINGS_RULE = /family savings/i;
   const savingsNote = ENDINGS.decidedBy.find((rule) => SAVINGS_RULE.test(rule)) ?? '';
   const otherRules = ENDINGS.decidedBy.filter((rule) => rule !== savingsNote);
+  // rules that name the finale's choices are story outcomes until the player reaches the last chapter
+  const FINALE_CHOICE = /m[ée]ndez|end of the road|swim for it|exits? the car/i;
+  const LAST_CHAPTER = 5;
+  const finaleReached = $derived((currentStoryStep().chapter ?? 0) >= LAST_CHAPTER);
   const points = $derived(pointsOfNoReturnFor(progressDocument.value));
   const STATE_TAG = {passed: 'Passed', next: 'Next', ahead: ''} as const;
 </script>
@@ -30,7 +34,7 @@
     <div class="savingsTop">
       <span class="what">Family Savings</span>
       <span class="amount serial" {@attach pulse(savings)}>
-        {savings == null ? 'Not set' : formatMoneyShort(savings)}<span class="of">
+        {#if savings == null}<span class="unset">Not set</span>{:else}{formatMoneyShort(savings)}{/if}<span class="of">
           &nbsp;/&nbsp;{formatMoneyShort(BEST_ENDING_SAVINGS)}
         </span>
       </span>
@@ -57,7 +61,12 @@
   <div class="perforation" aria-hidden="true"></div>
   <ul class="bullets rules" {@attach revealList}>
     {#each otherRules as rule (rule)}
-      <li><Rich text={rule} ownerId="ending" /></li>
+      <li>
+        {#if !finaleReached && FINALE_CHOICE.test(rule)}<Foil text={rule} spoilerKey="endings" />{:else}<Rich
+            text={rule}
+            ownerId="ending"
+          />{/if}
+      </li>
     {/each}
   </ul>
 </article>
@@ -97,6 +106,9 @@
 </ol>
 
 <style>
+  .unset {
+    color: var(--color-text-muted);
+  }
   .summary {
     margin: 0 0 var(--space-2);
     font: var(--font-footnote);

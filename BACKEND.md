@@ -48,4 +48,4 @@ truly relational (joins, SQL queries, reports across users); then replace `src/k
   (`eslint.config.js` enforces both).
 - A connection failure is quiet and retried; a refused write keeps the change on the device and says so once.
 - Sign-out asks first if changes have not reached the account, then forgets the device's copy and Firestore's cache.
-- Tests use the in-memory stand-in `test/support/firebase.js` (`test/account.js`); never a real project.
+- Tests use the in-memory stand-in `test/support/firebase.js` (the base repo's test/account.js); never a real project.

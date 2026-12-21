@@ -79,12 +79,17 @@ export function textRuns(text: string, ownerId: string, {emphasis = true} = {}):
   return runs;
 }
 
-const ABBREVIATIONS = /(?:\b[A-Z]|\bCo|\bDr|\bMr|\bMs|\bSt|\bMt|\bvs|\be\.g|\bi\.e|\bT\.H|\bapprox)\.$/;
+const ABBREVIATIONS = /(?:\b[A-Z]|\bCo|\bDr|\bMr|\bMs|\bSt|\bMt|\bvs|\be\.g|\bi\.e|\bT\.H|\bapprox|\bincl|\betc)\.$/;
 /** sentences, keeping abbreviations ("St.") and parentheses together */
 export function splitSentences(text: string): string[] {
   const parts: string[] = [];
   let buffer = '';
   for (const piece of text.split(/(?<=[.!;])\s+/)) {
+    // a piece starting in lower case continues the sentence before it ("incl. side rooms")
+    if (!buffer && parts.length && /^[a-z]/.test(piece)) {
+      parts[parts.length - 1] += ' ' + piece;
+      continue;
+    }
     buffer = buffer ? buffer + ' ' + piece : piece;
     const insideParentheses = (buffer.match(/\(/g) ?? []).length > (buffer.match(/\)/g) ?? []).length;
     if (!ABBREVIATIONS.test(buffer) && !insideParentheses) {
@@ -103,11 +108,7 @@ export function toBullets(text: string, {listSeparator = false} = {}): {ordered:
   const isSequence = text.includes('→');
   const items: string[] = [];
   for (const sentence of splitSentences(text)) {
-    const pieces = isSequence
-      ? sentence.split(/\s*→\s*/)
-      : listSeparator
-        ? sentence.split(/\s+·\s+/)
-        : [sentence];
+    const pieces = isSequence ? sentence.split(/\s*→\s*/) : listSeparator ? sentence.split(/\s+·\s+/) : [sentence];
     items.push(...pieces.map((piece) => piece.trim().replace(/\.$/, '')).filter(Boolean));
   }
   return {ordered: isSequence && items.length > 1, items: items.map(capitalise)};

@@ -1,11 +1,11 @@
 <!-- The step's foot: where its facts come from (quiet links), a video search, and the steps before and after it in
-     play order. A neighbour's title morphs into the next screen's title. -->
+     play order. The tapped neighbour's title morphs into the next screen's title (named only on tap: at rest it would
+     pair with the previous screen's title on the way in and fly across the screen). -->
 <script lang="ts">
-  import {openStep} from '../../../app/navigation.svelte.ts';
   import {STEPS, type Step} from '../../../model/guide.ts';
   import {maskSpoilers} from '../../../model/text.ts';
   import Icon from '../Icon.svelte';
-  import {stepTitleTransitionName} from '../transitionNames.ts';
+  import {openStepFromTitle} from '../transitionNames.ts';
 
   let {step}: {step: Step} = $props();
   const sources = $derived(
@@ -42,14 +42,18 @@
 
   <nav class="pager" aria-label="Neighbouring steps">
     {#each neighbours as neighbour (neighbour.id)}
-      <button class={['neighbour', neighbour.id]} id={neighbour.id} onclick={() => openStep(neighbour.step.id)}>
+      <button
+        class={['neighbour', neighbour.id]}
+        id={neighbour.id}
+        onclick={(event) => openStepFromTitle(event.currentTarget.querySelector('.title'), neighbour.step.id)}
+      >
         <span class="direction">
           {#if neighbour.id === 'previousStep'}<span class="flip"><Icon name="chevron" /></span>{/if}{neighbour.label}
           <span class="serial">
             No. {String(neighbour.step.index + 1).padStart(3, '0')}
           </span>{#if neighbour.id === 'nextStep'}<Icon name="chevron" />{/if}
         </span>
-        <span class="title" style:view-transition-name={stepTitleTransitionName(neighbour.step.id)}>
+        <span class="title">
           {maskSpoilers(neighbour.step.t, neighbour.step.id)}
         </span>
       </button>

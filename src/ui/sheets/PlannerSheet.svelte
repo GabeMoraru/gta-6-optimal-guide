@@ -88,8 +88,6 @@
   {/each}
 {/snippet}
 
-<p class="from">From <strong>{shortTitle(currentStoryStep())}</strong> · {plan.candidateCount} steps open</p>
-
 <div class="controls">
   {#each CONTROLS as control (control.key)}
     <span class="controlLabel" id="plannerLabel-{control.key}">{control.label}</span>
@@ -110,6 +108,11 @@
 
 {#key plan}
   <div in:rise={{y: 12, duration: 300}}>
+    <p class="from">
+      From {#key currentStoryStep().id}<strong class="current" in:rise={{y: 4}}>
+          {shortTitle(currentStoryStep())}
+        </strong>{/key} · {plan.candidateCount} steps open
+    </p>
     {#if plan.regions.length || plan.story}
       <h3 class="sectionLabel">Suggested<span class="count">~{plan.usedMinutes} of {plan.budget} min</span></h3>
       <ol class="stops">
@@ -162,8 +165,12 @@
 {/key}
 
 <style>
+  /* the mission the plan starts from rises in when it changes (a step marked done below) */
+  .current {
+    display: inline-block;
+  }
   .from {
-    margin: 0 0 var(--space-4);
+    margin: var(--space-4) 0 0;
     font: var(--font-footnote);
     color: var(--color-text-muted);
   }

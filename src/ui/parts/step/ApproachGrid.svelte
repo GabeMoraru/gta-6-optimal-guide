@@ -30,7 +30,7 @@
     <h2 class="sectionLabel">Approach</h2>
     <div class="approach ticket">
       {#each fields as field (field.key)}
-        <div class={['field', field.warning && 'warning']}>
+        <div class={['approachField', field.warning && 'warning']}>
           <h3>{field.label}</h3>
           <Bullets items={field.items} ordered={field.ordered} ownerId={step.id} />
         </div>
@@ -44,10 +44,10 @@
     display: grid;
     padding: 0 var(--space-4);
   }
-  .field {
+  .approachField {
     padding: var(--space-3) 0 var(--space-4);
   }
-  .field + .field {
+  .approachField + .approachField {
     box-shadow: 0 -0.5px 0 var(--color-line);
   }
   h3 {

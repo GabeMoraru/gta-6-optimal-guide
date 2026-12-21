@@ -4,7 +4,7 @@
   import {preferencesDocument} from '../../../app/progress.svelte.ts';
   import {haptic} from '../../../kit/haptics.ts';
   import {STEP_TYPES} from '../../../model/guide.ts';
-  import {activeFilterCount} from '../../../model/search.ts';
+  import {activeFilterCount, noFilters} from '../../../model/search.ts';
   import type {StepType} from '../../../model/types.ts';
   import Switch from './Switch.svelte';
 
@@ -22,7 +22,7 @@
     haptic();
   }
   function resetFilters() {
-    Object.assign(preferences, {types: [], who: 'all', hideDone: false, onlyMissables: false});
+    Object.assign(preferences, noFilters());
     haptic();
   }
 </script>

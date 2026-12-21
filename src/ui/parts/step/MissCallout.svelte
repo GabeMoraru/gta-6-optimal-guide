@@ -33,8 +33,7 @@
       <p in:rise={{y: 6}} class="state strong">Grab it during this mission.</p>
     {:else if miss.kind === 'closes'}
       <button in:rise={{y: 6}} class="closer" onclick={() => openStep(miss.closer.id)}>
-        <span class="closesAt">Closes at</span>
-        <span class="closerTitle">{maskSpoilers(shortTitle(miss.closer), miss.closer.id)}</span>
+        <span class="closerTitle">Closes at {maskSpoilers(shortTitle(miss.closer), miss.closer.id)}</span>
         <span class="distance serial">
           {miss.storyStepsAway
             ? `${miss.storyStepsAway} story mission${miss.storyStepsAway > 1 ? 's' : ''} away`

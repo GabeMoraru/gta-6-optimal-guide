@@ -2,18 +2,25 @@
      return, a session planner, and the chapter stubs. -->
 <script lang="ts">
   import {currentStoryStep, previousSessionAt, progressDocument} from '../../app/progress.svelte.ts';
-  import {rise} from '../../kit/transitions.ts';
+  import {pulse, rise} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {shortTitle} from '../../model/guide.ts';
   import {nextPointOfNoReturn, nextUp, urgentMissables} from '../../model/story.ts';
   import ChapterStubs from '../parts/ChapterStubs.svelte';
   import Icon from '../parts/Icon.svelte';
   import UpNextTicket from '../parts/UpNextTicket.svelte';
+  import {glideOnReflow} from '../parts/glideOnReflow.ts';
   import {openMissables, openPlanner, openSearch, openSettings} from '../sheets/index.ts';
 
   const next = $derived(nextUp(progressDocument.value));
   const ponr = $derived(nextPointOfNoReturn(progressDocument.value));
   const urgent = $derived(urgentMissables(progressDocument.value));
+  const urgentSummary = $derived(
+    urgent
+      .slice(0, 3)
+      .map((step) => shortTitle(step))
+      .join(' · ') + (urgent.length > 3 ? ' …' : ''),
+  );
   const SIX_HOURS_MS = 6 * 3600e3;
   const welcomeBack =
     previousSessionAt && Date.now() - previousSessionAt > SIX_HOURS_MS
@@ -24,52 +31,53 @@
 <Screen id="route" title="Leonida Route" largeTitle>
   {#snippet actions()}
     <button class="barButton" id="openSearch" aria-label="Search the route" onclick={openSearch}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"
-        ><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" /></svg
-      >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" />
+      </svg>
     </button>
     <button class="barButton" id="openSettings" aria-label="Settings" onclick={openSettings}>
       <Icon name="settings" />
     </button>
   {/snippet}
 
-  {#if welcomeBack}
-    <p class="welcome" in:rise>
-      Welcome back. Last played {welcomeBack}; you're on <strong>{shortTitle(currentStoryStep())}</strong>.
-    </p>
-  {/if}
+  <div class="column" {@attach glideOnReflow}>
+    {#if welcomeBack}
+      <p class="welcome" in:rise>
+        Welcome back. Last played {welcomeBack}; you're on <strong>{shortTitle(currentStoryStep())}</strong>.
+      </p>
+    {/if}
 
-  {#if next}
-    <UpNextTicket step={next} />
-  {:else}
-    <article class="ticket finished">
-      <h2>Route complete</h2>
-      <p>Every step is done. Leonida is yours.</p>
-    </article>
-  {/if}
+    {#if next}
+      <UpNextTicket step={next} />
+    {:else}
+      <article class="ticket finished">
+        <h2>Route complete</h2>
+        <p>Every step is done. Leonida is yours.</p>
+      </article>
+    {/if}
 
-  {#if ponr && urgent.length}
-    <button class="missables" id="openMissables" onclick={openMissables}>
-      <span class="count serial">{urgent.length}</span>
-      <span class="text">
-        <strong>{urgent.length === 1 ? 'missable' : 'missables'} before {shortTitle(ponr)}</strong>
-        <span>{urgent
-            .slice(0, 3)
-            .map((step) => shortTitle(step))
-            .join(' · ')}{urgent.length > 3 ? ' …' : ''}</span>
-      </span>
+    {#if ponr && urgent.length}
+      <button class="missables" id="openMissables" onclick={openMissables} in:rise out:rise>
+        <span class="count serial" {@attach pulse(urgent.length)}>{urgent.length}</span>
+        {#key ponr.id + urgentSummary}
+          <span class="text" in:rise={{y: 6}}>
+            <strong>{urgent.length === 1 ? 'missable' : 'missables'} before {shortTitle(ponr)}</strong>
+            <span>{urgentSummary}</span>
+          </span>
+        {/key}
+        <Icon name="chevron" />
+      </button>
+    {/if}
+
+    <button class="planner" id="openPlanner" onclick={openPlanner}>
+      <Icon name="calendar" />
+      <span class="text"><strong>Plan a session</strong><span>What fits in the time you have</span></span>
       <Icon name="chevron" />
     </button>
-  {/if}
 
-  <button class="planner" id="openPlanner" onclick={openPlanner}>
-    <Icon name="calendar" />
-    <span class="text"><strong>Plan a session</strong><span>What fits in the time you have</span></span>
-    <Icon name="chevron" />
-  </button>
-
-  <h2 class="sectionLabel">Chapters</h2>
-  <ChapterStubs />
+    <h2 class="sectionLabel">Chapters</h2>
+    <ChapterStubs />
+  </div>
 </Screen>
 
 <style>
@@ -112,7 +120,10 @@
   .planner:active {
     transform: scale(0.98);
   }
+  /* two digits wide whatever the count: a count going down never shifts the words beside it */
   .missables .count {
+    min-width: 2ch;
+    text-align: center;
     font: 900 40px/1 var(--font-family-display);
   }
   .text {

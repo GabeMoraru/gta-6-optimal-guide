@@ -2,7 +2,17 @@
    clusters, what tapping a cluster does, and the camera's flight from one place to another (zoom out, glide, zoom in:
    van Wijk & Nuij, "Smooth and efficient zooming and panning", 2003). Pure: the Map tab renders what these return. */
 import {pointOf, playableBy, shortTitle, type Step} from './guide.ts';
-import {MAX_SCALE, POSTER_HEIGHT, POSTER_WIDTH, clampCamera, clusterOnScreen, toPosterPixels, type Camera} from './map.ts';
+import {
+  MAX_SCALE,
+  POSTER_HEIGHT,
+  POSTER_MAP_FRAME,
+  POSTER_WIDTH,
+  cameraFor,
+  clampCamera,
+  clusterOnScreen,
+  toPosterPixels,
+  type Camera,
+} from './map.ts';
 import type {Preferences} from './progress.ts';
 import {missStateOf, type StoryProgress} from './story.ts';
 import type {Collectible, Point} from './types.ts';
@@ -114,19 +124,21 @@ export interface MapCluster {
 /** pins within `radiusPx` on screen (at `scale`) gather into clusters; solo pins stay alone. Translation does not
     change on-screen distances, so the result depends on the scale only. */
 export function clusterMarks(marks: MapMark[], scale: number, radiusPx = 18): MapCluster[] {
-  const solo = marks.filter((mark) => mark.solo);
   const gathered = clusterOnScreen(
     marks.filter((mark) => !mark.solo).map((mark) => ({item: mark, at: [mark.at[0] * scale, mark.at[1] * scale]})),
     radiusPx,
   );
-  return [
+  const clusters: MapCluster[] = [
     ...gathered.map(({items, at}): MapCluster => ({
       key: items.length === 1 ? items[0].key : 'cluster:' + items[0].key + '+' + items.length,
       marks: items,
       at: [at[0] / scale, at[1] / scale],
     })),
-    ...solo.map((mark) => ({key: mark.key, marks: [mark], at: mark.at})),
+    ...marks.filter((mark) => mark.solo).map((mark) => ({key: mark.key, marks: [mark], at: mark.at})),
   ];
+  // in the marks' order: a pin that turns solo keeps its place, so the DOM node is not moved (a move drops transitions)
+  const order = new Map(marks.map((mark, index) => [mark.key, index]));
+  return clusters.sort((a, b) => order.get(a.marks[0].key)! - order.get(b.marks[0].key)!);
 }
 
 /** a cluster spread over the poster opens by zooming in; one stacked on a single spot (or at full zoom) lists its pins */
@@ -155,6 +167,22 @@ export const cameraCentredOn = (at: Point, scale: number, viewportWidth: number,
   x: viewportWidth / 2 - at[0] * scale,
   y: screenY - at[1] * scale,
 });
+
+/** the map's first look: the area of `points` (the current chapter), at least zoomed so the printed map fills the
+    band of the screen between the status bar and the tab bar (on a phone the whole map leaves half the screen empty) */
+export function cameraForArea(points: Point[], viewportWidth: number, viewportHeight: number, bandHeight: number) {
+  const framing = cameraFor(points, viewportWidth, viewportHeight, 2.4, 0.14);
+  const coverScale = bandHeight / ((POSTER_MAP_FRAME[3] - POSTER_MAP_FRAME[1]) * POSTER_HEIGHT);
+  if (framing.scale >= coverScale || !points.length) return framing;
+  const pixels = points.map(toPosterPixels);
+  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+  const centre: Point = [middle(pixels.map((pixel) => pixel[0])), middle(pixels.map((pixel) => pixel[1]))];
+  return clampCamera(
+    cameraCentredOn(centre, coverScale, viewportWidth, viewportHeight / 2),
+    viewportWidth,
+    viewportHeight,
+  );
+}
 
 /** the scale at which the poster is `mapWidths` × the viewport wide (the guide's `zoom` unit) */
 export const scaleForMapWidths = (mapWidths: number, viewportWidth: number) =>
@@ -187,7 +215,11 @@ export function flightPath(from: Camera, to: Camera, viewportWidth: number, view
   if (d2 < 1e-6) {
     pathLength = Math.abs(Math.log(w1 / w0)) / FLIGHT_RHO;
     const sign = Math.sign(Math.log(w1 / w0));
-    at = (s) => [ux0 + (s / (pathLength || 1)) * dx, uy0 + (s / (pathLength || 1)) * dy, w0 * Math.exp(sign * FLIGHT_RHO * s)];
+    at = (s) => [
+      ux0 + (s / (pathLength || 1)) * dx,
+      uy0 + (s / (pathLength || 1)) * dy,
+      w0 * Math.exp(sign * FLIGHT_RHO * s),
+    ];
   } else {
     const d1 = Math.sqrt(d2);
     const b0 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1),

@@ -1,6 +1,7 @@
 <!-- A chapter is finished: ticket stubs in its ink rain down (a 3D scene), the chapter title is stamped COMPLETE, and
      the next chapter is announced by name only (no spoilers). One button carries on. -->
 <script lang="ts">
+  import {chapterInk} from '../parts/chapterInk.ts';
   import {navigator} from '../../app/navigation.svelte.ts';
   import {progressDocument} from '../../app/progress.svelte.ts';
   import Stage from '../../kit/stage/Stage.svelte';
@@ -13,7 +14,7 @@
   let {chapter}: {chapter: number} = $props();
   const title = $derived(chapterTitle(chapter) ?? 'Chapter ' + chapter);
   const nextTitle = $derived(chapterTitle(chapter + 1));
-  const ink = $derived(chapter > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${chapter})`);
+  const ink = $derived(chapterInk(chapter));
   const tally = $derived.by(() => {
     const chapterEntry = CHAPTERS.find((each) => each.number === chapter);
     return countDone(progressDocument.value, chapterEntry ? stepsOfChapter(chapterEntry) : []);
@@ -29,9 +30,8 @@
       </Stage>
     </div>
     <div class="card">
-      <p class="kicker" in:rise={{delay: 150}}>{chapter === 0 ? 'Prologue' : 'Chapter ' + chapter}</p>
       <h1 class="title" in:rise={{delay: 250}}>{title}</h1>
-      <p class="stamp" in:rise={{delay: 450, y: -24}}>Complete</p>
+      <p class="stamp" in:rise={{delay: 450, y: -24}}>{chapter === 0 ? 'Prologue' : 'Chapter ' + chapter} complete</p>
       <p class="tally" in:rise={{delay: 600}}>
         <span class="serial">{tally.done}/{tally.total}</span> steps in this chapter ·
         <span class="serial">{doneOverall}/{STEPS.length}</span> overall
@@ -50,7 +50,8 @@
     inset: 0;
     display: grid;
     align-items: end;
-    background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--ink) 30%, transparent), transparent 70%),
+    background:
+      radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--ink) 30%, transparent), transparent 70%),
       var(--color-background);
   }
   .rain,
@@ -74,12 +75,6 @@
     margin: 0;
     pointer-events: auto;
   }
-  .kicker {
-    font: var(--font-caption);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--ink);
-  }
   .title {
     font: 900 52px/0.92 var(--font-family-display);
     text-transform: uppercase;
@@ -94,7 +89,9 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-success);
-    transform: rotate(-6deg);
+    transform: rotate(-4deg);
+    /* the tilt reaches past its box: room above and below so it never sits on the lines around it */
+    margin: var(--space-2) 0 var(--space-3);
   }
   .tally,
   .next {

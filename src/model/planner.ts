@@ -40,8 +40,7 @@ const HIGH_VALUE_REWARD = /max (?:Health|Stamina|Focus)|\$\d{2,3}(?:k|,\d{3})|su
 
 export const nightWindowOf = (step: Step) =>
   NIGHT_ONLY_WINDOWS[step.id] ?? NIGHT_WINDOW_PATTERN.exec([step.where, ...step.tips].join(' '))?.[0] ?? null;
-export const estimatedMinutes = (step: Step) =>
-  PHONE_TASK_IDS.has(step.id) ? 2 : (MINUTES_BY_TYPE[step.type] ?? 20);
+export const estimatedMinutes = (step: Step) => (PHONE_TASK_IDS.has(step.id) ? 2 : (MINUTES_BY_TYPE[step.type] ?? 20));
 
 function regionOf(step: Step) {
   if (typeof step.at === 'string') return placeName(step.at);
@@ -152,7 +151,8 @@ export function planSession(progress: StoryProgress, choice: PlannerChoice, chec
     remaining.forEach((candidate, index) => {
       if ((picked.length || story) && usedMinutes + candidate.minutes > budget) return;
       const near =
-        candidate.point && picked.some((pick) => pick.point && distance(pick.point, candidate.point!) < NEARBY_DISTANCE);
+        candidate.point &&
+        picked.some((pick) => pick.point && distance(pick.point, candidate.point!) < NEARBY_DISTANCE);
       const value = candidate.score + (near ? 20 : 0);
       if (value > bestValue) [bestValue, bestIndex] = [value, index];
     });

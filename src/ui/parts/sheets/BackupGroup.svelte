@@ -52,8 +52,9 @@
     <button class="groupRow" id="importBackup" onclick={() => fileInput.click()}>
       <Icon name="download" />Import a backup<span class="detail">or progress.json</span>
     </button>
+    <!-- display: none: a hidden file input still opens from script, and it is never a tap target of its own -->
     <input
-      class="srOnly"
+      hidden
       type="file"
       accept=".json,application/json"
       tabindex="-1"

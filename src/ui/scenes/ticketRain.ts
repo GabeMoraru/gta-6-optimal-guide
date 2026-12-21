@@ -4,6 +4,7 @@
    `--ink` on the canvas (set by the screen). */
 import {
   BoxGeometry,
+  CanvasTexture,
   Color,
   InstancedMesh,
   MeshStandardMaterial,
@@ -11,6 +12,7 @@ import {
   PerspectiveCamera,
   PMREMGenerator,
   Scene,
+  SRGBColorSpace,
 } from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import type {SceneFactory} from '../../kit/stage/scene.ts';
@@ -43,6 +45,49 @@ const newFlake = (spreadY: boolean): Flake => ({
   tilt: Math.random() * Math.PI,
 });
 
+/** a ticket's printed face, in greys the instance colour tints: guilloche band, serial, perforated edge, stock */
+function printTicketFace(serial: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 160;
+  const face = canvas.getContext('2d');
+  if (!face) throw new Error('No 2D canvas for the ticket face');
+  face.fillStyle = '#f4f4f0';
+  face.fillRect(0, 0, 256, 160);
+  // the band: the chapter's ink (the tint), crossed by fine guilloche rosettes
+  face.fillStyle = '#c9c9c4';
+  face.fillRect(0, 0, 256, 54);
+  face.strokeStyle = '#ffffff';
+  face.globalAlpha = 0.55;
+  face.lineWidth = 1.2;
+  for (let radius = 6; radius < 260; radius += 7) {
+    face.beginPath();
+    face.arc(0, 70, radius, -Math.PI / 2, 0);
+    face.stroke();
+    face.beginPath();
+    face.arc(256, -16, radius, Math.PI / 2, Math.PI);
+    face.stroke();
+  }
+  face.globalAlpha = 1;
+  // the serial, in the display face when it has loaded
+  face.fillStyle = '#2a2a28';
+  face.font = '900 40px "Big Shoulders Display", "Arial Narrow", sans-serif';
+  face.fillText(serial, 26, 112);
+  face.font = '700 16px "Big Shoulders Display", "Arial Narrow", sans-serif';
+  face.fillText('LEONIDA ROUTE', 26, 140);
+  // the perforation under the band, and the punched edge
+  face.fillStyle = '#8f8f8a';
+  for (let x = 8; x < 256; x += 12) face.fillRect(x, 58, 5, 3);
+  for (let y = 14; y < 160; y += 22) {
+    face.beginPath();
+    face.arc(256, y, 6, 0, Math.PI * 2);
+    face.fill();
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 const createTicketRainScene: SceneFactory = (context) => {
   const {renderer, fit, dispose: disposeRenderer} = createThreeRenderer(context);
   const scene = new Scene();
@@ -57,8 +102,12 @@ const createTicketRainScene: SceneFactory = (context) => {
   const stubGeometry = new BoxGeometry(0.42, 0.26, 0.012);
   const flakeGeometry = new BoxGeometry(0.16, 0.16, 0.008);
   const paperMaterial = new MeshStandardMaterial({roughness: 0.72, metalness: 0});
+  const faceTexture = printTicketFace('No. ' + String(Math.floor(Math.random() * 220) + 1).padStart(3, '0'));
+  const faceMaterial = new MeshStandardMaterial({map: faceTexture, roughness: 0.6, metalness: 0});
+  // box faces: ±x, ±y edges in plain paper, +z the printed face, −z the plain back
+  const ticketMaterials = [paperMaterial, paperMaterial, paperMaterial, paperMaterial, faceMaterial, paperMaterial];
   const foilMaterial = new MeshStandardMaterial({color: cssColor('--foil-light'), roughness: 0.25, metalness: 0.95});
-  const paper = new InstancedMesh(stubGeometry, paperMaterial, PAPER_COUNT);
+  const paper = new InstancedMesh(stubGeometry, ticketMaterials, PAPER_COUNT);
   const foil = new InstancedMesh(flakeGeometry, foilMaterial, FOIL_COUNT);
   for (let index = 0; index < PAPER_COUNT; index++) paper.setColorAt(index, paperColors[index % paperColors.length]);
   scene.add(paper, foil);
@@ -112,6 +161,8 @@ const createTicketRainScene: SceneFactory = (context) => {
       stubGeometry.dispose();
       flakeGeometry.dispose();
       paperMaterial.dispose();
+      faceMaterial.dispose();
+      faceTexture.dispose();
       foilMaterial.dispose();
       paper.dispose();
       foil.dispose();

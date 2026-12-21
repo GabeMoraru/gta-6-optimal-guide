@@ -1,89 +1,127 @@
 <!-- The ticket for the one thing to do next: chapter band, step number, title, who and where, and the main action.
      Marking it done slams a DONE stamp onto the ticket, tears it off along its perforation, and the next ticket rises
-     into the same place (both share one grid cell, so nothing below jumps). -->
+     into the same place (the torn one leaves the flow, so what follows slides only by the difference in height). -->
 <script lang="ts">
-  import {openStep} from '../../app/navigation.svelte.ts';
+  import {chapterInk} from './chapterInk.ts';
   import {progressDocument, setStepDone} from '../../app/progress.svelte.ts';
   import {haptic} from '../../kit/haptics.ts';
-  import {animate, EASE, reducedMotion} from '../../kit/motion.ts';
-  import {rise} from '../../kit/transitions.ts';
+  import {animate, arrive, DURATION, EASE, reducedMotion} from '../../kit/motion.ts';
+  import {tick} from 'svelte';
   import type {TransitionConfig} from 'svelte/transition';
   import {STEPS, areaNameOf, chapterOfGroup, isTimed, type Step} from '../../model/guide.ts';
   import {missStateOf} from '../../model/story.ts';
   import {toBullets} from '../../model/text.ts';
   import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
-  import {stepTitleTransitionName} from './transitionNames.ts';
+  import {openStepFromTitle} from './transitionNames.ts';
 
   let {step}: {step: Step} = $props();
   const chapter = $derived(chapterOfGroup(step.g));
   const firstStop = $derived(toBullets(step.where).items[0] ?? areaNameOf(step) ?? '');
   const miss = $derived(missStateOf(progressDocument.value, step));
-  let stamping = $state(false);
-  let ticket: HTMLElement | undefined = $state();
-  let stamp: HTMLElement | undefined = $state();
+  let stack: HTMLElement;
+  let stamping = false;
+  // Mark done taps that land while a stamp is still flying: each stamps the next ticket in turn
+  let queuedStamps = 0;
+  // the first ticket arrives with its screen; each one after rises into the place of the one torn off
+  let firstTicketShown = false;
 
-  /** the stamp slams down, the ticket takes the hit, then the step is marked done (the next ticket takes over) */
+  // the ticket rising into place, if one is: a queued stamp waits for it to land
+  let arrival: Animation | undefined;
+
+  const currentTicket = () => stack.querySelector<HTMLElement>('.upNext:not([inert])');
+
+  /** the stamp slams down, the ticket takes the hit and, as it settles, tears off for the next one (about 0.5 s) */
   async function stampDone() {
-    if (stamping) return;
+    if (stamping) return void queuedStamps++;
     stamping = true;
     haptic();
-    await animate(
-      stamp,
-      [
-        {opacity: 0, transform: 'rotate(-14deg) scale(2.4)'},
-        {opacity: 1, transform: 'rotate(-11deg) scale(0.94)', offset: 0.7},
-        {opacity: 1, transform: 'rotate(-12deg) scale(1)'},
-      ],
-      {duration: 260, easing: EASE.in, fill: 'forwards'},
-    )?.finished;
+    const ticket = currentTicket()!;
+    const stamp = ticket.querySelector('.stamp')!;
+    const slam = reducedMotion.matches
+      ? stamp.animate([{opacity: 0}, {opacity: 1}], {duration: DURATION.fast, fill: 'forwards'})
+      : stamp.animate(
+          [
+            {opacity: 0, transform: 'rotate(-14deg) scale(2.4)'},
+            {opacity: 1, transform: 'rotate(-11deg) scale(0.94)', offset: 0.7},
+            {opacity: 1, transform: 'rotate(-12deg) scale(1)'},
+          ],
+          {duration: DURATION.fast, easing: EASE.in, fill: 'forwards'},
+        );
+    await slam.finished;
     await animate(
       ticket,
       [{transform: 'none'}, {transform: 'translateY(3px) scale(0.985)', offset: 0.35}, {transform: 'none'}],
-      {duration: 220, easing: EASE.out},
+      {duration: DURATION.fast, easing: EASE.out},
     )?.finished;
+    arrival = undefined;
     setStepDone(step, true);
     stamping = false;
+    if (queuedStamps === 0) return;
+    queuedStamps--;
+    await tick();
+    // set by the next ticket's riseIntoPlace during the tick
+    await (arrival as Animation | undefined)?.finished;
+    if (currentTicket()) void stampDone();
   }
 
-  /** exit: the ticket tears off upward along its perforation */
-  const tearAway = (_node: Element): TransitionConfig =>
-    reducedMotion.matches
-      ? {duration: 150, css: (t) => `opacity:${t}`}
-      : {
-          duration: 380,
-          easing: (t) => t * t,
-          css: (t, u) =>
-            `opacity:${t};transform:translateY(${-46 * u}px) rotate(${-4 * u}deg);transform-origin:0 0;filter:blur(${u * 2}px)`,
-        };
+  /** a ticket after the first rises into place; under reduced motion it fades up from 0.3 */
+  const riseIntoPlace = (ticket: HTMLElement) => {
+    if (firstTicketShown)
+      arrival = arrive(
+        ticket,
+        [
+          {opacity: 0, transform: 'translateY(36px)'},
+          {opacity: 1, transform: 'none'},
+        ],
+        {
+          duration: DURATION.base,
+          easing: EASE.out,
+        },
+      );
+    firstTicketShown = true;
+  };
 
-  const inkOf = (number: number | null) =>
-    number == null || number > 5 ? 'var(--ink-chapter-extra)' : `var(--ink-chapter-${number})`;
+  /** exit: the ticket tears off upward along its perforation, out of the stack's flow (the next one takes its place
+      at once, so what follows slides by the difference in height only); under reduced motion it goes at once */
+  const tearAway = (node: Element): TransitionConfig => {
+    if (reducedMotion.matches) return {duration: 0};
+    Object.assign((node as HTMLElement).style, {position: 'absolute', inset: '0 0 auto'});
+    return {
+      duration: DURATION.base,
+      easing: (t) => t * t,
+      css: (t, u) =>
+        `opacity:${t};transform:translateY(${-46 * u}px) rotate(${-4 * u}deg);transform-origin:0 0;filter:blur(${u * 2}px)`,
+    };
+  };
 </script>
 
-<div class="stack">
+<div class="stack" bind:this={stack}>
   {#key step.id}
     <article
       class="ticket upNext"
-      style:--ink={inkOf(chapter.number)}
+      style:--ink={chapterInk(chapter.number)}
       data-step={step.id}
-      bind:this={ticket}
-      in:rise={{y: 36, delay: 120, duration: 420}}
+      {@attach riseIntoPlace}
       out:tearAway
     >
-      <span class="stamp" bind:this={stamp} aria-hidden="true">Done</span>
+      <span class="stamp" aria-hidden="true">Done</span>
       <header class="band guilloche">
-        <span class="chapter">{chapter.title}</span>
+        <span class="bandText">
+          <span class="chapter">{chapter.title}</span>
+          <span class="group">Up next · {step.group.name}</span>
+        </span>
         <span class="serial">No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span></span>
       </header>
-      <button class="body" onclick={() => openStep(step.id)}>
-        <span class="kicker">Up next · {step.group.name}</span>
-        <h2 class="title" style:view-transition-name={stepTitleTransitionName(step.id)}>
+      <button class="body" onclick={(event) => openStepFromTitle(event.currentTarget.querySelector('.title'), step.id)}>
+        <h2 class="title">
           <Rich text={step.t} ownerId={step.id} emphasis={false} />
         </h2>
         <span class="facts">
           <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
-          {#if firstStop}<span class="where"><Icon name="pin" /><Rich text={firstStop} ownerId={step.id} /></span>{/if}
+          {#if firstStop}<span class="where">
+              <Icon name="pin" /><span class="whereText"><Rich text={firstStop} ownerId={step.id} /></span>
+            </span>{/if}
         </span>
         {#if miss && miss.kind !== 'done' && miss.kind !== 'missed'}
           <span class="missLine">
@@ -93,10 +131,16 @@
         {/if}
       </button>
       <div class="actions">
-        <button class="button primary markDone" id="markUpNextDone" disabled={stamping} onclick={stampDone}>
+        <button class="button primary markDone" id="markUpNextDone" onclick={stampDone}>
           <Icon name="check" />Mark done
         </button>
-        <button class="button details" id="openUpNext" aria-label="Open step" onclick={() => openStep(step.id)}>
+        <button
+          class="button details"
+          id="openUpNext"
+          aria-label="Open step"
+          onclick={(event) =>
+            openStepFromTitle(event.currentTarget.closest('.upNext')?.querySelector('.title'), step.id)}
+        >
           <Icon name="chevron" />
         </button>
       </div>
@@ -106,6 +150,7 @@
 
 <style>
   .stack {
+    position: relative;
     display: grid;
     margin-bottom: var(--space-3);
   }
@@ -134,8 +179,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    height: 38px;
-    padding: 0 var(--space-4);
+    min-height: 52px;
+    padding: var(--space-2) var(--space-4);
     color: var(--color-text);
   }
   .chapter {
@@ -158,11 +203,17 @@
     background: transparent;
     text-align: left;
   }
-  .kicker {
-    font: var(--font-caption);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--color-accent);
+  .bandText {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .group {
+    font: var(--font-footnote);
+    color: color-mix(in srgb, var(--color-text) 80%, var(--ink));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .title {
     justify-self: start;
@@ -181,13 +232,18 @@
     font: var(--font-callout);
   }
   .where {
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    align-items: flex-start;
     gap: 4px;
     min-width: 0;
+  }
+  /* two lines at most, cut at a word: the area name is never cut mid-word */
+  .whereText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .where :global(svg) {
     width: 16px;

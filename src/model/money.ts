@@ -27,7 +27,10 @@ export const BEST_ENDING_SAVINGS = 2_000_000;
 
 /** "$75k", "1.2m", "150,000" → a number; empty → null; anything else → NaN */
 export function parseMoney(text: string): number | null {
-  const cleaned = text.trim().toLowerCase().replace(/[$,\s]/g, '');
+  const cleaned = text
+    .trim()
+    .toLowerCase()
+    .replace(/[$,\s]/g, '');
   if (!cleaned) return null;
   const match = /^(\d+(?:\.\d+)?)([km])?$/.exec(cleaned);
   if (!match) return NaN;

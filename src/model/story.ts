@@ -1,6 +1,6 @@
 /* Where the player is in the story and what that means for every step: passed, closed (missed), available now,
    closing before the next point of no return. Pure: every rule takes the player's progress as an argument. */
-import {STEP_BY_ID, STEPS, STORY_STEPS, type Step} from './guide.ts';
+import {STEP_BY_ID, STEPS, STORY_STEPS, isTimed, type Step} from './guide.ts';
 
 /** what the story pointer and the done marks need from the player's progress */
 export interface StoryProgress {
@@ -11,7 +11,13 @@ export interface StoryProgress {
 }
 
 /** after each of these, that chapter's missables are gone */
-export const POINTS_OF_NO_RETURN: Step[] = ['tourist-trap', 'checking-out', 'cartel-heist', 'sunset', 'protective-custody']
+export const POINTS_OF_NO_RETURN: Step[] = [
+  'tourist-trap',
+  'checking-out',
+  'cartel-heist',
+  'sunset',
+  'protective-custody',
+]
   .map((id) => STEP_BY_ID.get(id))
   .filter((step): step is Step => !!step);
 /** missables that close earlier than their chapter's point of no return; null = only within its own run */
@@ -104,7 +110,7 @@ export function nextUp(progress: StoryProgress): Step | null {
 /** the open missables to clear before the next point of no return, timed ones first */
 export function urgentMissables(progress: StoryProgress): Step[] {
   const urgent = STEPS.filter((step) => closesSoon(progress, step));
-  const timed = (step: Step) => (step.t.includes('⏳') || /^TIMED/.test(step.miss ?? '') ? 0 : 1);
+  const timed = (step: Step) => (isTimed(step) ? 0 : 1);
   return urgent.sort((a, b) => timed(a) - timed(b) || a.index - b.index);
 }
 

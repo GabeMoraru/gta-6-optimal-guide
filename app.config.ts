@@ -25,8 +25,7 @@ export interface AppConfig {
 const config: AppConfig = {
   name: 'Leonida Route',
   shortName: 'Leonida',
-  description:
-    'The optimal, spoiler-safe GTA 6 route: every mission, missable and collectible, in play order.',
+  description: 'The optimal, spoiler-safe GTA 6 route: every mission, missable and collectible, in play order.',
   slug: 'gta-6-optimal-guide',
   backgroundColor: '#0a1214',
   accentColor: '#ffd23f',

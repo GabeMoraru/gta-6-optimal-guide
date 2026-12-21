@@ -46,7 +46,8 @@ Mac folder guide one level up (../index.html and its data scripts), which stays 
   `kit.css`'s floor and iOS zoomed in); `Sheet.svelte` reads the panel's height once when a grabber pull starts
   (read on every move, right after the transform write, it forced a style recalc a frame); `cloud.svelte.ts`
   `startCloudSync` ignores the real Firebase config in the test build (`--mode test`), so only a test's stand-in
-  signs in (with a real config, sign-in's iframe held the page's load event and test/build.js timed out); `app.js`
+  signs in, and `test/build.js` (the production bundle) gives its pages the stand-in (with a real config, sign-in's
+  iframe held the page's load event and `page.goto` timed out); `app.js`
   `waitForStillness` also waits for a lazy sheet to load (before its entrance starts nothing runs, and mobile.js
   measured a sheet still below the screen).
 - Motion helpers of this app: `glideOnReflow.ts` (blocks pushed by a resize slide instead of jumping), `unfold.ts`,

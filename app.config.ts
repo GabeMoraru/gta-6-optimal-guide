@@ -29,7 +29,12 @@ const config: AppConfig = {
   slug: 'gta-6-optimal-guide',
   backgroundColor: '#0a1214',
   accentColor: '#ffd23f',
-  firebase: {apiKey: '', authDomain: '', projectId: '', appId: ''},
+  firebase: {
+    apiKey: 'AIzaSyAiVxxM2wkcSUbhM2gqe4orGI5g_GBJ2sQ',
+    authDomain: 'leonidaroute.fyi',
+    projectId: 'leonida-route',
+    appId: '1:386458263664:web:59d64a493f5b417ea6d4b5',
+  },
 };
 
 export default config;

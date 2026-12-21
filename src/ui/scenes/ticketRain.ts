@@ -20,6 +20,7 @@ import {createThreeRenderer} from '../../kit/stage/three.ts';
 import {cssColor} from './colors.ts';
 
 const PAPER_COUNT = 120;
+const SERIAL_VARIANTS = 4;
 const FOIL_COUNT = 36;
 const FALL_HEIGHT = 9;
 const GUST_DECAY_PER_SECOND = 1.8;
@@ -102,17 +103,27 @@ const createTicketRainScene: SceneFactory = (context) => {
   const stubGeometry = new BoxGeometry(0.42, 0.26, 0.012);
   const flakeGeometry = new BoxGeometry(0.16, 0.16, 0.008);
   const paperMaterial = new MeshStandardMaterial({roughness: 0.72, metalness: 0});
-  const faceTexture = printTicketFace('No. ' + String(Math.floor(Math.random() * 220) + 1).padStart(3, '0'));
-  const faceMaterial = new MeshStandardMaterial({map: faceTexture, roughness: 0.6, metalness: 0});
-  // box faces: ±x, ±y edges in plain paper, +z the printed face, −z the plain back
-  const ticketMaterials = [paperMaterial, paperMaterial, paperMaterial, paperMaterial, faceMaterial, paperMaterial];
+  // a few printings, so neighbouring stubs carry different serials
+  const faceTextures = Array.from({length: SERIAL_VARIANTS}, () =>
+    printTicketFace('No. ' + String(Math.floor(Math.random() * 220) + 1).padStart(3, '0')),
+  );
+  const faceMaterials = faceTextures.map((map) => new MeshStandardMaterial({map, roughness: 0.6, metalness: 0}));
   const foilMaterial = new MeshStandardMaterial({color: cssColor('--foil-light'), roughness: 0.25, metalness: 0.95});
-  const paper = new InstancedMesh(stubGeometry, ticketMaterials, PAPER_COUNT);
+  // box faces: ±x, ±y edges in plain paper, +z the printed face, −z the plain back; one instanced mesh per printing
+  const papers = faceMaterials.map(
+    (faceMaterial) =>
+      new InstancedMesh(
+        stubGeometry,
+        [paperMaterial, paperMaterial, paperMaterial, paperMaterial, faceMaterial, paperMaterial],
+        PAPER_COUNT / SERIAL_VARIANTS,
+      ),
+  );
   const foil = new InstancedMesh(flakeGeometry, foilMaterial, FOIL_COUNT);
-  for (let index = 0; index < PAPER_COUNT; index++) paper.setColorAt(index, paperColors[index % paperColors.length]);
-  scene.add(paper, foil);
+  for (const paper of papers)
+    for (let index = 0; index < paper.count; index++) paper.setColorAt(index, paperColors[index % paperColors.length]);
+  scene.add(...papers, foil);
 
-  const paperFlakes = Array.from({length: PAPER_COUNT}, () => newFlake(true));
+  const paperFlakes = papers.map((paper) => Array.from({length: paper.count}, () => newFlake(true)));
   const foilFlakes = Array.from({length: FOIL_COUNT}, () => newFlake(true));
   const placer = new Object3D();
   let gust = 0;
@@ -151,7 +162,7 @@ const createTicketRainScene: SceneFactory = (context) => {
       const seconds = Math.min(delta, 50) / 1000;
       const moving = !context.reducedMotion || lastPointerX != null || Math.abs(gust) > 0.05;
       if (moving) time += seconds;
-      place(paper, paperFlakes, moving ? seconds : 0);
+      papers.forEach((paper, index) => place(paper, paperFlakes[index], moving ? seconds : 0));
       place(foil, foilFlakes, moving ? seconds : 0);
       gust *= Math.exp(-GUST_DECAY_PER_SECOND * seconds);
       renderer.render(scene, camera);
@@ -161,10 +172,10 @@ const createTicketRainScene: SceneFactory = (context) => {
       stubGeometry.dispose();
       flakeGeometry.dispose();
       paperMaterial.dispose();
-      faceMaterial.dispose();
-      faceTexture.dispose();
+      for (const material of faceMaterials) material.dispose();
+      for (const texture of faceTextures) texture.dispose();
       foilMaterial.dispose();
-      paper.dispose();
+      for (const paper of papers) paper.dispose();
       foil.dispose();
       environment.dispose();
       disposeRenderer();

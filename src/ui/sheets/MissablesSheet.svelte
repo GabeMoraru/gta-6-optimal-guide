@@ -21,7 +21,7 @@
     switch (state?.kind) {
       case 'closes':
         // the header already names the next point of no return: say only what closes sooner
-        if (state.closer === ponr) return isTimed(step) ? 'Timed: do it before the story moves on' : '';
+        if (state.closer === ponr) return isTimed(step) ? 'Do it before the story moves on' : '';
         return state.storyStepsAway === 0
           ? `Closes at ${shortTitle(state.closer)}: that's your current mission`
           : `Closes at ${shortTitle(state.closer)} · ${state.storyStepsAway} ${state.storyStepsAway === 1 ? 'mission' : 'missions'} away`;

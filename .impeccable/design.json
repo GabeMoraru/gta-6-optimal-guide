@@ -1,0 +1,628 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T09:58:39.634Z",
+  "title": "Design System: Leonida Route",
+  "extensions": {
+    "colorMeta": {
+      "stock": {
+        "role": "neutral",
+        "displayName": "Stock",
+        "canonical": "var(--color-background)",
+        "tonalRamp": [
+          "oklch(from var(--color-background) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-background) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-background) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-background) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-background) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-background) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-background) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-background) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "stock-surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "var(--color-surface)",
+        "tonalRamp": [
+          "oklch(from var(--color-surface) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-surface) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-surface) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-surface) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-surface) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-surface) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "stock-raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "var(--color-surface-raised)",
+        "tonalRamp": [
+          "oklch(from var(--color-surface-raised) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface-raised) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface-raised) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-surface-raised) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-surface-raised) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-surface-raised) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-surface-raised) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-surface-raised) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "stock-pressed": {
+        "role": "neutral",
+        "displayName": "Pressed",
+        "canonical": "var(--color-surface-pressed)",
+        "tonalRamp": [
+          "oklch(from var(--color-surface-pressed) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface-pressed) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-surface-pressed) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-surface-pressed) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-surface-pressed) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-surface-pressed) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-surface-pressed) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-surface-pressed) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "print-text": {
+        "role": "neutral",
+        "displayName": "Print",
+        "canonical": "var(--color-text)",
+        "tonalRamp": [
+          "oklch(from var(--color-text) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-text) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-text) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-text) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-text) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-text) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-text) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-text) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "print-muted": {
+        "role": "neutral",
+        "displayName": "Muted Print",
+        "canonical": "var(--color-text-muted)",
+        "tonalRamp": [
+          "oklch(from var(--color-text-muted) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-text-muted) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-text-muted) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-text-muted) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-text-muted) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-text-muted) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-text-muted) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-text-muted) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "print-faint": {
+        "role": "neutral",
+        "displayName": "Faint Print",
+        "canonical": "var(--color-text-faint)",
+        "tonalRamp": [
+          "oklch(from var(--color-text-faint) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-text-faint) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-text-faint) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-text-faint) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-text-faint) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-text-faint) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-text-faint) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-text-faint) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "sun-yellow": {
+        "role": "primary",
+        "displayName": "Sun Yellow",
+        "canonical": "var(--color-accent)",
+        "tonalRamp": [
+          "oklch(from var(--color-accent) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-accent) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-accent) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-accent) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-accent) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-accent) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-accent) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-accent) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "on-sun-yellow": {
+        "role": "primary",
+        "displayName": "On Sun Yellow",
+        "canonical": "var(--color-on-accent)",
+        "tonalRamp": [
+          "oklch(from var(--color-on-accent) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-on-accent) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-on-accent) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-on-accent) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-on-accent) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-on-accent) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-on-accent) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-on-accent) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "flamingo-coral": {
+        "role": "secondary",
+        "displayName": "Flamingo Coral",
+        "canonical": "var(--color-missable)",
+        "tonalRamp": [
+          "oklch(from var(--color-missable) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-missable) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-missable) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-missable) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-missable) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-missable) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-missable) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-missable) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "lime": {
+        "role": "secondary",
+        "displayName": "Lime",
+        "canonical": "var(--color-success)",
+        "tonalRamp": [
+          "oklch(from var(--color-success) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-success) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-success) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-success) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-success) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-success) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-success) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-success) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "on-lime": {
+        "role": "secondary",
+        "displayName": "On Lime",
+        "canonical": "var(--color-on-success)",
+        "tonalRamp": [
+          "oklch(from var(--color-on-success) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-on-success) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-on-success) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-on-success) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-on-success) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-on-success) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-on-success) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-on-success) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "jason-orange": {
+        "role": "tertiary",
+        "displayName": "Jason Orange",
+        "canonical": "var(--color-jason)",
+        "tonalRamp": [
+          "oklch(from var(--color-jason) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-jason) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-jason) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-jason) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-jason) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-jason) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-jason) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-jason) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "lucia-cyan": {
+        "role": "tertiary",
+        "displayName": "Lucia Cyan",
+        "canonical": "var(--color-lucia)",
+        "tonalRamp": [
+          "oklch(from var(--color-lucia) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-lucia) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-lucia) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-lucia) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-lucia) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-lucia) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-lucia) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-lucia) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "secret-violet": {
+        "role": "tertiary",
+        "displayName": "Secret Violet",
+        "canonical": "var(--color-secret)",
+        "tonalRamp": [
+          "oklch(from var(--color-secret) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-secret) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-secret) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-secret) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-secret) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-secret) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-secret) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-secret) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "money-mint": {
+        "role": "tertiary",
+        "displayName": "Money Mint",
+        "canonical": "var(--color-money)",
+        "tonalRamp": [
+          "oklch(from var(--color-money) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--color-money) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--color-money) 0.35 calc(c * 1) h)",
+          "oklch(from var(--color-money) 0.45 calc(c * 1) h)",
+          "oklch(from var(--color-money) 0.6 calc(c * 1) h)",
+          "oklch(from var(--color-money) 0.72 calc(c * 1) h)",
+          "oklch(from var(--color-money) 0.84 calc(c * 1) h)",
+          "oklch(from var(--color-money) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-teal": {
+        "role": "tertiary",
+        "displayName": "Chapter Teal (Prologue, 1)",
+        "canonical": "var(--ink-chapter-1)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-1) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-1) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-1) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-1) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-1) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-1) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-1) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-1) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-sky": {
+        "role": "tertiary",
+        "displayName": "Chapter Sky (2)",
+        "canonical": "var(--ink-chapter-2)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-2) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-2) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-2) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-2) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-2) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-2) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-2) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-2) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-pink": {
+        "role": "tertiary",
+        "displayName": "Chapter Pink (3)",
+        "canonical": "var(--ink-chapter-3)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-3) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-3) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-3) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-3) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-3) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-3) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-3) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-3) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-orange": {
+        "role": "tertiary",
+        "displayName": "Chapter Orange (4)",
+        "canonical": "var(--ink-chapter-4)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-4) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-4) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-4) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-4) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-4) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-4) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-4) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-4) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-violet": {
+        "role": "tertiary",
+        "displayName": "Chapter Violet (5)",
+        "canonical": "var(--ink-chapter-5)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-5) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-5) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-5) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-5) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-5) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-5) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-5) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-5) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "chapter-extra-gold": {
+        "role": "tertiary",
+        "displayName": "Extra Gold",
+        "canonical": "var(--ink-chapter-extra)",
+        "tonalRamp": [
+          "oklch(from var(--ink-chapter-extra) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-extra) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--ink-chapter-extra) 0.35 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-extra) 0.45 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-extra) 0.6 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-extra) 0.72 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-extra) 0.84 calc(c * 1) h)",
+          "oklch(from var(--ink-chapter-extra) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "foil-light": {
+        "role": "tertiary",
+        "displayName": "Foil Light",
+        "canonical": "var(--foil-light)",
+        "tonalRamp": [
+          "oklch(from var(--foil-light) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--foil-light) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--foil-light) 0.35 calc(c * 1) h)",
+          "oklch(from var(--foil-light) 0.45 calc(c * 1) h)",
+          "oklch(from var(--foil-light) 0.6 calc(c * 1) h)",
+          "oklch(from var(--foil-light) 0.72 calc(c * 1) h)",
+          "oklch(from var(--foil-light) 0.84 calc(c * 1) h)",
+          "oklch(from var(--foil-light) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "foil-mid": {
+        "role": "tertiary",
+        "displayName": "Foil Mid",
+        "canonical": "var(--foil-mid)",
+        "tonalRamp": [
+          "oklch(from var(--foil-mid) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--foil-mid) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--foil-mid) 0.35 calc(c * 1) h)",
+          "oklch(from var(--foil-mid) 0.45 calc(c * 1) h)",
+          "oklch(from var(--foil-mid) 0.6 calc(c * 1) h)",
+          "oklch(from var(--foil-mid) 0.72 calc(c * 1) h)",
+          "oklch(from var(--foil-mid) 0.84 calc(c * 1) h)",
+          "oklch(from var(--foil-mid) 0.95 calc(c * 0.5) h)"
+        ]
+      },
+      "foil-shadow": {
+        "role": "tertiary",
+        "displayName": "Foil Shadow",
+        "canonical": "var(--foil-shadow)",
+        "tonalRamp": [
+          "oklch(from var(--foil-shadow) 0.15 calc(c * 0.5) h)",
+          "oklch(from var(--foil-shadow) 0.25 calc(c * 0.5) h)",
+          "oklch(from var(--foil-shadow) 0.35 calc(c * 1) h)",
+          "oklch(from var(--foil-shadow) 0.45 calc(c * 1) h)",
+          "oklch(from var(--foil-shadow) 0.6 calc(c * 1) h)",
+          "oklch(from var(--foil-shadow) 0.72 calc(c * 1) h)",
+          "oklch(from var(--foil-shadow) 0.84 calc(c * 1) h)",
+          "oklch(from var(--foil-shadow) 0.95 calc(c * 0.5) h)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "A tab's title, mixed case."
+      },
+      "ticket": {
+        "displayName": "Ticket",
+        "purpose": "The Up next mission title and the step screen title, upper case."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Chapter stub names, upper case."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Counts, step numbers, money; tabular numerals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Button labels, row titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Guide bullets, secondary lines."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "Small secondary text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tags; upper-case tracked section labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-raised",
+        "value": "0 1px 0 rgb(255 255 255 / 0.05) inset, 0 12px 28px -14px rgb(0 0 0 / 0.8)",
+        "purpose": "Tickets, the checked segment."
+      },
+      {
+        "name": "shadow-floating",
+        "value": "0 1px 0 rgb(255 255 255 / 0.08) inset, 0 18px 40px -10px rgb(0 0 0 / 0.8)",
+        "purpose": "Toasts and floating cards."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Most things settle in."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.55, 0, 1, 0.45)",
+        "purpose": "Exits."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Pops and snap-backs."
+      },
+      {
+        "name": "ease-sheet",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "iOS sheet curve."
+      },
+      {
+        "name": "ease-screen",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Push and pop."
+      },
+      {
+        "name": "ease-stamp",
+        "value": "cubic-bezier(0.2, 1.6, 0.4, 1)",
+        "purpose": "The DONE stamp slamming down."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Presses, color; the longest fade reduced motion allows."
+      },
+      {
+        "name": "duration-base",
+        "value": "260ms",
+        "purpose": "Default."
+      },
+      {
+        "name": "duration-slow",
+        "value": "460ms",
+        "purpose": "Sheets, meters."
+      },
+      {
+        "name": "duration-screen",
+        "value": "420ms",
+        "purpose": "Push and pop."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "iphone-se",
+        "value": "375px"
+      },
+      {
+        "name": "iphone",
+        "value": "393px"
+      },
+      {
+        "name": "iphone-pro",
+        "value": "402px"
+      },
+      {
+        "name": "iphone-pro-max",
+        "value": "440px"
+      }
+    ],
+    "textures": [
+      {
+        "name": "guilloche",
+        "value": "two crossed repeating-radial-gradient line rosettes in --ink at 55% and 40% over a 22% ink wash",
+        "purpose": "Ticket band security print."
+      },
+      {
+        "name": "perforation",
+        "value": "radial-gradient(circle, var(--color-background) 2.2px, transparent 2.6px) 0 50% / 10px 6px repeat-x",
+        "purpose": "Between chapter stubs."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a view (Mark done).",
+      "html": "<button class=\"ds-button ds-primary\">Mark done</button>",
+      "css": ".ds-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border:0;border-radius:12px;background:#172528;color:#eef4ee;font:600 17px/1.3 -apple-system,system-ui,sans-serif;transition:transform 150ms cubic-bezier(0.16,1,0.3,1),background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-button:active{transform:scale(0.97);background:#1f3135}.ds-button:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}.ds-primary{background:#ffd23f;color:#1d1600}.ds-primary:active{background:#cca832}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Any other full-width action, on raised stock.",
+      "html": "<button class=\"ds-button\">Plan a session</button>",
+      "css": ".ds-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border:0;border-radius:12px;background:#172528;color:#eef4ee;font:600 17px/1.3 -apple-system,system-ui,sans-serif;transition:transform 150ms cubic-bezier(0.16,1,0.3,1)}.ds-button:active{transform:scale(0.97);background:#1f3135}.ds-button:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}"
+    },
+    {
+      "name": "Ticket",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "A mission on printed stock with a guilloche chapter band and serial number.",
+      "html": "<article class=\"ds-ticket\"><div class=\"ds-band\"><span class=\"ds-chapter\">Chapter 3</span><span class=\"ds-serial\">No. 064<span class=\"ds-of\">/220</span></span></div><div class=\"ds-body\"><h3 class=\"ds-title\">Welcome to Vice City</h3></div></article>",
+      "css": ".ds-ticket{--ink:#ff4fa3;border-radius:18px;background:#101b1e;box-shadow:0 1px 0 rgb(255 255 255/0.05) inset,0 12px 28px -14px rgb(0 0 0/0.8);overflow:clip;color:#eef4ee}.ds-band{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 16px;background:repeating-radial-gradient(circle at 0% 120%,transparent 0 5px,color-mix(in srgb,var(--ink) 55%,transparent) 5px 5.6px),repeating-radial-gradient(circle at 100% -20%,transparent 0 7px,color-mix(in srgb,var(--ink) 40%,transparent) 7px 7.6px),color-mix(in srgb,var(--ink) 22%,#101b1e)}.ds-chapter{font:800 15px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.08em;text-transform:uppercase}.ds-serial{font:800 15px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0.02em}.ds-of{color:#9db1ab}.ds-body{padding:16px}.ds-title{margin:0;font:900 40px/0.94 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.01em;text-transform:uppercase;text-wrap:balance}"
+    },
+    {
+      "name": "Who Chip",
+      "kind": "chip",
+      "description": "Who plays the step: J orange, L cyan, both split.",
+      "html": "<span class=\"ds-who ds-j\">J</span> <span class=\"ds-who ds-l\">L</span> <span class=\"ds-who ds-jl\">J+L</span>",
+      "css": ".ds-who{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:800 12px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#0a1214;background:#9db1ab}.ds-j{background:#ff9a3c}.ds-l{background:#4fd3e8}.ds-jl{background:linear-gradient(90deg,#ff9a3c 50%,#4fd3e8 50%)}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "A quiet state pill: missable, soon, done.",
+      "html": "<span class=\"ds-tag\">Secret</span> <span class=\"ds-tag ds-missable\">Missable</span> <span class=\"ds-tag ds-soon\">Soon</span> <span class=\"ds-tag ds-done\">Done</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:600 12px/1.3 -apple-system,system-ui,sans-serif;color:#9db1ab;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.2)}.ds-missable{color:#ff6b5e;box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff6b5e 55%,transparent)}.ds-soon{color:#1d1600;background:#ff6b5e;box-shadow:none}.ds-done{color:#a6e34b;box-shadow:inset 0 0 0 1px color-mix(in srgb,#a6e34b 50%,transparent)}"
+    },
+    {
+      "name": "Check",
+      "kind": "custom",
+      "description": "Done, found, earned: a lime box that draws its tick.",
+      "html": "<button class=\"ds-check\" aria-pressed=\"true\"><span class=\"ds-box\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></button>",
+      "css": ".ds-check{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent}.ds-box{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px rgb(214 238 230/0.2);transition:background-color 150ms cubic-bezier(0.16,1,0.3,1)}.ds-box svg{width:18px;height:18px;fill:none;stroke:#142000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 260ms cubic-bezier(0.16,1,0.3,1)}.ds-check[aria-pressed=\"true\"] .ds-box{background:#a6e34b;box-shadow:none}.ds-check[aria-pressed=\"true\"] .ds-box svg{stroke-dashoffset:0}.ds-check:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A text field on raised stock; focus is a yellow ring.",
+      "html": "<input class=\"ds-field\" placeholder=\"Search missions\">",
+      "css": ".ds-field{width:100%;min-height:52px;padding:12px 16px;border:0;border-radius:12px;background:#172528;color:#eef4ee;font:400 17px/1.42 -apple-system,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.1);transition:box-shadow 150ms cubic-bezier(0.16,1,0.3,1)}.ds-field:focus{outline:none;box-shadow:inset 0 0 0 2px #ffd23f}.ds-field::placeholder{color:#64786f}"
+    },
+    {
+      "name": "Segmented",
+      "kind": "nav",
+      "description": "iOS segmented control.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Street</button><button role=\"radio\" aria-checked=\"false\">Region</button></div>",
+      "css": ".ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;border-radius:10px;background:#172528}.ds-seg button{min-height:36px;border:0;border-radius:8px;background:transparent;font:600 14px/1 -apple-system,system-ui,sans-serif;color:#9db1ab}.ds-seg button[aria-checked=\"true\"]{background:#1f3135;color:#eef4ee;box-shadow:0 1px 0 rgb(255 255 255/0.05) inset,0 12px 28px -14px rgb(0 0 0/0.8)}.ds-seg button:active{background:#1f3135}.ds-seg button:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}"
+    },
+    {
+      "name": "Meter",
+      "kind": "custom",
+      "description": "Progress in ink.",
+      "html": "<div class=\"ds-meter\"><span style=\"width:40%\"></span></div>",
+      "css": ".ds-meter{height:6px;border-radius:3px;background:#172528;overflow:hidden}.ds-meter>span{display:block;height:100%;border-radius:inherit;background:#a6e34b}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Scratch-off Ticket Book",
+    "overview": "The route is a book of Florida Lottery scratchers printed on night stock. Each mission is a play spot on a ticket; what the game has not shown yet stays under silver foil a thumb rubs away (`Foil.svelte`, `foilScratch.ts`). The stock is an inked teal-black paper in three layers; saturated process inks print on it, and every ink has one job. Security print (guilloche) and perforation rows are the ticket's own furniture, used where a real ticket has them.\n\nColor commits at region scale: a chapter owns one flat ink across its stub and its ticket band (`chapterInk`), rather than scattering accents. Only the current step carries full ink; everything else rests in muted print. Rows are fixed furniture: the same columns in the same place, only the contents change.\n\n",
+    "keyCharacteristics": [
+      "Dark teal-black stock, always dark (white status-bar text).",
+      "One job per ink: yellow now, coral missable, lime done, orange Jason, cyan Lucia.",
+      "Condensed upper-case display type for ticket titles and serial numerals; system SF for reading.",
+      "Guilloche bands, perforation rows and a rubber stamp as the world's own devices.",
+      "Silver foil only where something is hidden."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Rule",
+        "body": "Each process ink means one thing; a color used for decoration where it does not carry its meaning is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Full Ink Rule",
+        "body": "Only the current step and the one main action print in full ink; other rows stay in muted print.",
+        "section": "colors"
+      },
+      {
+        "name": "The Foil Rule",
+        "body": "Silver foil appears only over something hidden; never as a decorative metallic.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do read every color, radius, shadow and curve from `theme.css`; set a chapter's ink through `chapterInk`.",
+      "Do keep one sun-yellow action per view.",
+      "Do set ticket titles in display type, upper case, balanced; counts and step numbers in serial numerals.",
+      "Do commit chapter color at region scale (stub, band), flat.",
+      "Do keep every interactive target at 44px or more and use `:active`, never hover."
+    ],
+    "donts": [
+      "Don't use foil, or a metallic gradient, over anything that is not hidden.",
+      "Don't give an ink a second job (coral for decoration, yellow for a secondary action).",
+      "Don't print resting rows in full ink; only the current step gets it.",
+      "Don't blur spoilers instead of foiling them; blur only shows while foil is clearing.",
+      "Don't set reading text in the display face."
+    ]
+  }
+}

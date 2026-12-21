@@ -86,12 +86,13 @@
       at once, so what follows slides by the difference in height only); under reduced motion it goes at once */
   const tearAway = (node: Element): TransitionConfig => {
     if (reducedMotion.matches) return {duration: 0};
-    Object.assign((node as HTMLElement).style, {position: 'absolute', inset: '0 0 auto'});
+    // out of the flow, and over the next ticket: it rises underneath while this one is torn away
+    Object.assign((node as HTMLElement).style, {position: 'absolute', inset: '0 0 auto', zIndex: '2'});
     return {
       duration: DURATION.base,
       easing: (t) => t * t,
-      css: (t, u) =>
-        `opacity:${t};transform:translateY(${-46 * u}px) rotate(${-4 * u}deg);transform-origin:0 0;filter:blur(${u * 2}px)`,
+      css: (_t, u) =>
+        `opacity:${1 - u ** 3};transform:translateY(${-46 * u}px) rotate(${-4 * u}deg);transform-origin:0 0;filter:blur(${u * 2}px)`,
     };
   };
 </script>
@@ -109,7 +110,7 @@
       <header class="band guilloche">
         <span class="bandText">
           <span class="chapter">{chapter.title}</span>
-          <span class="group">Up next · {step.group.name}</span>
+          <span class="group">Up next{step.group.name === chapter.title ? '' : ' · ' + step.group.name}</span>
         </span>
         <span class="serial">No. {String(step.index + 1).padStart(3, '0')}<span class="of">/{STEPS.length}</span></span>
       </header>

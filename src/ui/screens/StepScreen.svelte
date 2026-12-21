@@ -2,6 +2,7 @@
      where it is (street view or region), then where / bring / approach / tips / reward / trophies, sources, and the
      steps either side. The list row's title morphs into this screen's title. -->
 <script lang="ts">
+  import {untrack} from 'svelte';
   import {navigator} from '../../app/navigation.svelte.ts';
   import {isStepDone, progressDocument, toggleStepDone} from '../../app/progress.svelte.ts';
   import {popIn, popOut, pulse} from '../../kit/transitions.ts';
@@ -40,13 +41,21 @@
     observer.observe(button);
     return () => observer.disconnect();
   }
+  // the large title carries the morph's name only while the push lands: on the way back (pop) it has no partner, so it
+  // must slide away with its page instead of staying pinned in the corner
+  // one StepScreen per step (App.svelte keys it), so the step's name at mount is the one to morph
+  let titleMorphName = $state(untrack(() => stepScreenTitleTransitionName(stepId)));
+  $effect(() => {
+    let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (titleMorphName = undefined))));
+    return () => cancelAnimationFrame(frame);
+  });
 </script>
 
 <Screen
   id="step"
   title={maskSpoilers(step.t, step.id)}
   largeTitle
-  titleTransitionName={stepScreenTitleTransitionName(step.id)}
+  titleTransitionName={titleMorphName}
   onback={() => navigator.pop()}
 >
   {#snippet actions()}

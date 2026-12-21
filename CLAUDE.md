@@ -25,3 +25,8 @@ Mac folder guide one level up (../index.html and its data scripts), which stays 
   `foilScratch.ts`); guide text always renders through `Rich.svelte`.
 - Base tests adapted to this app: `test/stage.js` (the celebration's scene), `test/build.js` (offline Checklists, a
   chapter screen across a deploy), `test/motion.js` (edge swipe on a chapter). Re-adapt them after `npm run sync-base`.
+- Kit and test fixes made here that belong in the base repo (send them upstream, or `npm run sync-base` undoes them):
+  `ToastHost.svelte` transitions are `|global` (a first toast never animated); `Sheet.svelte` grabber and head are
+  `flex: none` (a tall body squashed them); `crawl.js` `settle()` waits one rendered frame before trusting quiet.
+- Motion helpers of this app: `glideOnReflow.ts` (blocks pushed by a resize slide instead of jumping), `unfold.ts`,
+  `openStepFromTitle` in `transitionNames.ts` (a title gets its morph name only when tapped).

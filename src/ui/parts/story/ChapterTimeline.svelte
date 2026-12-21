@@ -176,9 +176,9 @@
     font: var(--font-caption);
     box-shadow: inset 0 0 0 1px var(--color-line-strong);
   }
+  /* behind the player, not necessarily done: neutral print (lime means done) */
   .state.done {
-    color: var(--color-success);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 50%, transparent);
+    color: var(--color-text-muted);
   }
   .state.here {
     color: var(--color-on-accent);

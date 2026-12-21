@@ -35,14 +35,17 @@ export function setStepDone(step: Step, done: boolean, {offerUndo = true} = {}) 
   if (celebrate) navigator.push({screen: 'chapterDone', chapter: finishedChapter});
   if (!offerUndo || celebrate) return;
   const movedOn = value.storyStepId !== before.storyStepId;
-  toast(done ? (movedOn ? 'Up next: ' + shortTitle(stepById(value.storyStepId)) : 'Marked done') : 'Marked not done', {
-    actionLabel: 'Undo',
-    onAction: () => {
-      if (before.done === undefined) delete value.done[step.id];
-      else value.done[step.id] = before.done;
-      value.storyStepId = before.storyStepId;
+  toast(
+    done ? (movedOn ? 'Story moves on: ' + shortTitle(stepById(value.storyStepId)) : 'Marked done') : 'Marked not done',
+    {
+      actionLabel: 'Undo',
+      onAction: () => {
+        if (before.done === undefined) delete value.done[step.id];
+        else value.done[step.id] = before.done;
+        value.storyStepId = before.storyStepId;
+      },
     },
-  });
+  );
 }
 export const toggleStepDone = (step: Step) => setStepDone(step, !isStepDone(step.id));
 

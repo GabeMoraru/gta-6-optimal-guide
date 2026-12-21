@@ -1,5 +1,5 @@
 <!-- Settings: progress (current mission, story outcomes, counts), backup, the account (when the backend is on), Add to
-     Home Screen (in Safari), and about. -->
+     Home Screen (its demo, again), and about. -->
 <script lang="ts">
   import appConfig from '../../../app.config.ts';
   import {account, signInWithGoogle, signOut} from '../../app/account.ts';
@@ -21,6 +21,7 @@
 
   const stepsDone = $derived(countDone(progressDocument.value, STEPS));
   const storyDone = $derived(countDone(progressDocument.value, STORY_STEPS));
+  const homeScreenGuideLabel = canAddToHomeScreen() ? 'Add to Home Screen' : 'How to add to Home Screen';
   const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
 </script>
 
@@ -78,15 +79,14 @@
     {/if}
   {/if}
 
-  {#if canAddToHomeScreen()}
-    <ul class="group">
-      <li>
-        <button class="groupRow" id="openHomeScreenGuide" onclick={openHomeScreenGuide}>
-          <Icon name="share" />Add to Home Screen<span class="detail"><Icon name="chevron" /></span>
-        </button>
-      </li>
-    </ul>
-  {/if}
+  <!-- always: in Safari it is the way to add the app; anywhere else (the Home Screen app, a desktop) the demo watched again -->
+  <ul class="group">
+    <li>
+      <button class="groupRow" id="openHomeScreenGuide" onclick={openHomeScreenGuide}>
+        <Icon name="share" />{homeScreenGuideLabel}<span class="detail"><Icon name="chevron" /></span>
+      </button>
+    </li>
+  </ul>
 
   <p class="groupLabel">About</p>
   <ul class="group">

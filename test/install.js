@@ -1,7 +1,7 @@
 // Run with Playwright. The Add to Home Screen guide (kit/ui/HomeScreenGuide.svelte): a first visit in iPhone Safari
 // opens it by itself, once ever (a reload doesn't); Settings opens it again. It fits the smallest iPhone without
 // scrolling, acts out every tap (the touch dot lands on what each scene taps), and pauses. Opened from the Home Screen,
-// or in a desktop browser, it never shows, and Settings doesn't offer it.
+// or in a desktop browser, it never offers itself, but Settings still plays it again on request.
 import assert from 'node:assert/strict';
 import open, {IPHONES, launch, newPhonePage, oneAtATime} from './support/app.js';
 
@@ -33,7 +33,10 @@ try {
         assert.equal(await guide.count(), 0, `no guide (${where})`);
         await page.locator('#openSettings').tap();
         await page.locator('[data-sheet="Settings"]').waitFor();
-        assert.equal(await page.locator('#openHomeScreenGuide').count(), 0, `Settings offers no guide (${where})`);
+        const replay = page.locator('#openHomeScreenGuide');
+        assert.equal((await replay.innerText()).trim(), 'Home Screen guide', `Settings offers it again (${where})`);
+        await replay.tap();
+        await clip.waitFor({timeout: 10000}).catch(() => assert.fail(`Settings plays the guide again (${where})`));
         assert.deepEqual(page.errors, []);
         return;
       }
@@ -45,7 +48,7 @@ try {
       }, GUIDE);
       assert.equal(overflow, 0, `the guide fits without scrolling (${where})`);
 
-      // every scene plays: the dot rests on what each tap names, and hides once the app is open
+      // every scene plays: the dot presses what each tap names only once it is on it, and hides once the app is open
       const sceneCount = await page.evaluate(() => {
         // real time: each scene holds long enough for its dot to land even on a loaded CI runner
         T.pace.scale = 1;
@@ -70,7 +73,11 @@ try {
                 b = touch.getBoundingClientRect();
               const x = b.left + b.width / 2,
                 y = b.top + b.height / 2;
-              return x > a.left && x < a.right && y > a.top && y < a.bottom;
+              const onTarget = x > a.left && x < a.right && y > a.top && y < a.bottom;
+              // a press anywhere else is the bug this guards: wait for the press, then it must be on target
+              if (!touch.classList.contains('pressing')) return false;
+              if (!onTarget) throw new Error(`scene ${scene}: the dot pressed off its target`);
+              return true;
             },
             {scene, selector: GUIDE},
             {timeout: 10000},

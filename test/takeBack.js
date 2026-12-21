@@ -1,7 +1,7 @@
 // Run with Playwright. What a tap changed can be taken back where it happened: a ticket stamped on the Route tab (Undo
 // under the next ticket) or a step's check (tapped again) also moves "I'm here" back, unless the story has moved on
 // since; a restored backup is undone from Settings, and a file that isn't one says so. "Show on map" shows a step the
-// map's filters hide.
+// map's filters hide. Search's field takes the focus, and closing gives it back.
 import assert from 'node:assert/strict';
 import open, {launch, newPhonePage, waitForStillness} from './support/app.js';
 import {showScene} from './support/scenes.js';
@@ -97,6 +97,19 @@ try {
   await page.locator('.outcome.problem').waitFor();
   assert.deepEqual(await progress(), replaced, 'a file that is no backup changes nothing');
   console.log('Passed a restore undone');
+
+  // Search: its field takes the focus as the sheet opens (the keyboard comes up), and closing gives it back
+  await page.evaluate(showScene, 'route');
+  await page.locator('#openSearch').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[data-sheet=Search] input').first().waitFor();
+  await waitForStillness(page);
+  const focused = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+  assert.equal(await focused(), await page.locator('[data-sheet=Search] input').first().getAttribute('id'));
+  await page.keyboard.press('Escape');
+  await page.locator('[role=dialog]').waitFor({state: 'detached'});
+  assert.equal(await focused(), 'openSearch');
+  console.log('Passed Search takes the focus and gives it back');
 
   // a done step, with done steps hidden on the map
   await page.evaluate(showScene, 'map');

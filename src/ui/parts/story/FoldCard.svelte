@@ -55,7 +55,7 @@
     flex: 1;
     min-width: 0;
     font: var(--font-title);
-    font-size: 21px;
+    font-size: var(--font-size-display-l);
     letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }

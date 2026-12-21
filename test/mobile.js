@@ -1,8 +1,9 @@
 // Run with Playwright. The app fits every common iPhone (test/support/app.js IPHONES: SE, base, Pro, Pro Max) in every
 // scene (test/support/scenes.js): the screen is exactly one screen tall and never scrolls sideways; the root stays free
 // to grow (the Home Screen's fix for WebKit bug 301108, kit/styles/kit.css); every control is on screen, unclipped and
-// at least 44 px to tap; and nothing tappable that stays put sits under the status bar's blur (--top-clear) or the home
-// indicator (--bottom-clear). Content that scrolls may pass under both edges: that is what the frost and fade are for.
+// at least 44 px to tap; every field's text is 16px or more; and nothing tappable that stays put sits under the status
+// bar's blur (--top-clear) or the home indicator (--bottom-clear). Content that scrolls may pass under both edges: that
+// is what the frost and fade are for.
 import assert from 'node:assert/strict';
 import open, {IPHONES, launch, newPhonePage, waitForStillness, oneAtATime} from './support/app.js';
 import {SCENES, showScene} from './support/scenes.js';
@@ -60,6 +61,13 @@ try {
               out.push(`${name} is under the status bar (top ${Math.round(r.top)})`);
             if (!scrolling && r.bottom > height - bottomClear + 0.5)
               out.push(`${name} is on the home indicator (bottom ${Math.round(r.bottom)} of ${height})`);
+          }
+          // iOS zooms into a field under 16px and a Home Screen app stays zoomed: a component's own `font:` can undo
+          // kit.css's floor (an invisible select over a custom control still takes focus, so opacity doesn't excuse it)
+          for (const field of document.querySelectorAll('input, textarea, select')) {
+            const size = parseFloat(getComputedStyle(field).fontSize);
+            if (field.checkVisibility() && size < 16)
+              out.push(`${field.id ? '#' + field.id : field.tagName} field text is ${size}px (iOS zooms under 16px)`);
           }
           return out;
         },

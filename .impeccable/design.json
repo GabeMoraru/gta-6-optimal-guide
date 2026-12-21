@@ -387,11 +387,11 @@
       },
       "ticket": {
         "displayName": "Ticket",
-        "purpose": "The Up next mission title and the step screen title, upper case."
+        "purpose": "The Up next mission title and the step screen title (same size at both ends of the morph), upper case."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Chapter stub names, upper case."
+        "purpose": "Card titles, upper case; list row titles take it at display-l."
       },
       "serial": {
         "displayName": "Serial",
@@ -416,6 +416,30 @@
       "caption": {
         "displayName": "Caption",
         "purpose": "Tags; upper-case tracked section labels."
+      },
+      "display-5xl": {
+        "displayName": "Display 5XL",
+        "purpose": "64px: the Checklists tally numeral."
+      },
+      "display-4xl": {
+        "displayName": "Display 4XL",
+        "purpose": "52px: the celebration chapter title."
+      },
+      "display-2xl": {
+        "displayName": "Display 2XL",
+        "purpose": "34px: chapter stub numerals; the Up next and celebration stamps."
+      },
+      "display-l": {
+        "displayName": "Display L",
+        "purpose": "22px: list row titles, inline numerals and amounts, the Done bar stamp."
+      },
+      "display-m": {
+        "displayName": "Display M",
+        "purpose": "17px: small numerals and labels (tear label, Done bar next title, money ladder)."
+      },
+      "display-xs": {
+        "displayName": "Display XS",
+        "purpose": "12px: pin counts, map dots, chips, small serials."
       }
     },
     "shadows": [
@@ -543,15 +567,15 @@
       "kind": "chip",
       "description": "Who plays the step: J orange, L cyan, both split.",
       "html": "<span class=\"ds-who ds-j\">J</span> <span class=\"ds-who ds-l\">L</span> <span class=\"ds-who ds-jl\">J+L</span>",
-      "css": ".ds-who{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:800 12px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#0a1214;background:#9db1ab}.ds-j{background:#ff9a3c}.ds-l{background:#4fd3e8}.ds-jl{background:linear-gradient(90deg,#ff9a3c 50%,#4fd3e8 50%)}"
+      "css": ".ds-who{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font:800 12px/1 \"Big Shoulders Display\",\"Arial Narrow\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#0a1214;background:#9db1ab}.ds-j{background:#ff9a3c}.ds-l{background:#4fd3e8}.ds-jl{background:linear-gradient(90deg,#ff9a3c 50%,#4fd3e8 50%)}"
     },
     {
       "name": "Tag",
       "kind": "chip",
       "refersTo": "tag",
-      "description": "A quiet state pill: missable, soon, done.",
-      "html": "<span class=\"ds-tag\">Secret</span> <span class=\"ds-tag ds-missable\">Missable</span> <span class=\"ds-tag ds-soon\">Soon</span> <span class=\"ds-tag ds-done\">Done</span>",
-      "css": ".ds-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:600 12px/1.3 -apple-system,system-ui,sans-serif;color:#9db1ab;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.2)}.ds-missable{color:#ff6b5e;box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff6b5e 55%,transparent)}.ds-soon{color:#1d1600;background:#ff6b5e;box-shadow:none}.ds-done{color:#a6e34b;box-shadow:inset 0 0 0 1px color-mix(in srgb,#a6e34b 50%,transparent)}"
+      "description": "A quiet state pill: missable, urgent, done.",
+      "html": "<span class=\"ds-tag\">Secret</span> <span class=\"ds-tag ds-missable\">Missable</span> <span class=\"ds-tag ds-urgent\">This mission</span> <span class=\"ds-tag ds-done\">Done</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font:600 12px/1.3 -apple-system,system-ui,sans-serif;color:#9db1ab;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.2)}.ds-missable{color:#ff6b5e;box-shadow:inset 0 0 0 1px color-mix(in srgb,#ff6b5e 55%,transparent)}.ds-urgent{color:#1d1600;background:#ff6b5e;box-shadow:none}.ds-done{color:#a6e34b;box-shadow:inset 0 0 0 1px color-mix(in srgb,#a6e34b 50%,transparent)}"
     },
     {
       "name": "Check",
@@ -566,7 +590,7 @@
       "refersTo": "field",
       "description": "A text field on raised stock; focus is a yellow ring.",
       "html": "<input class=\"ds-field\" placeholder=\"Search missions\">",
-      "css": ".ds-field{width:100%;min-height:52px;padding:12px 16px;border:0;border-radius:12px;background:#172528;color:#eef4ee;font:400 17px/1.42 -apple-system,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.1);transition:box-shadow 150ms cubic-bezier(0.16,1,0.3,1)}.ds-field:focus{outline:none;box-shadow:inset 0 0 0 2px #ffd23f}.ds-field::placeholder{color:#64786f}"
+      "css": ".ds-field{width:100%;min-height:52px;padding:12px 16px;border:0;border-radius:12px;background:#172528;color:#eef4ee;font:400 17px/1.42 -apple-system,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgb(214 238 230/0.1);transition:box-shadow 150ms cubic-bezier(0.16,1,0.3,1)}.ds-field:focus{outline:none;box-shadow:inset 0 0 0 2px #ffd23f}.ds-field::placeholder{color:#80948b}"
     },
     {
       "name": "Segmented",

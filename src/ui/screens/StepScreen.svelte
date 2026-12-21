@@ -1,11 +1,10 @@
-<!-- One step of the route, opened mid-session to see how to play it: its ticket and actions, what becomes missable,
-     where it is (street view or region), then where / bring / approach / tips / reward / trophies, sources, and the
-     steps either side. The list row's title morphs into this screen's title. -->
+<!-- One step of the route, opened mid-session to see how to play it: its ticket, what becomes missable, where / bring /
+     approach / tips, where it is (street view or region), reward / trophies, sources, the steps either side, and the
+     Done bar pinned at the thumb. The list row's title morphs into this screen's title. -->
 <script lang="ts">
   import {untrack} from 'svelte';
   import {navigator} from '../../app/navigation.svelte.ts';
-  import {isStepDone, progressDocument, toggleStepDone} from '../../app/progress.svelte.ts';
-  import {popIn, popOut, pulse} from '../../kit/transitions.ts';
+  import {progressDocument} from '../../app/progress.svelte.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {stepById, trophiesForStep} from '../../model/guide.ts';
   import {tipBullets} from '../../model/stepText.ts';
@@ -16,6 +15,8 @@
   import BringList from '../parts/step/BringList.svelte';
   import Bullets from '../parts/step/Bullets.svelte';
   import MissCallout from '../parts/step/MissCallout.svelte';
+  import PonrGate from '../parts/step/PonrGate.svelte';
+  import StepDoneBar from '../parts/step/StepDoneBar.svelte';
   import StepFooter from '../parts/step/StepFooter.svelte';
   import StepMap from '../parts/step/StepMap.svelte';
   import StepTicket from '../parts/step/StepTicket.svelte';
@@ -24,23 +25,10 @@
 
   let {stepId}: {stepId: string} = $props();
   const step = $derived(stepById(stepId));
-  const done = $derived(isStepDone(step.id));
   const where = $derived(toBullets(step.where, {listSeparator: true}));
   const tips = $derived(tipBullets(step.tips));
   const reward = $derived(toBullets(step.reward));
   const trophies = $derived(trophiesForStep(step.id));
-  let ticketActionInView = $state(true);
-  /** follows the ticket's own Mark done button: in view (below the top bar) or scrolled away */
-  function watchTicketAction(wrapper: HTMLElement) {
-    const button = wrapper.querySelector('#markStepDone');
-    if (!button) return;
-    const TOP_BAR_PX = 100;
-    const observer = new IntersectionObserver(([entry]) => (ticketActionInView = entry.isIntersecting), {
-      rootMargin: `-${TOP_BAR_PX}px 0px 0px 0px`,
-    });
-    observer.observe(button);
-    return () => observer.disconnect();
-  }
   // the large title carries the morph's name only while the push lands: on the way back (pop) it has no partner, so it
   // must slide away with its page instead of staying pinned in the corner
   // one StepScreen per step (App.svelte keys it), so the step's name at mount is the one to morph
@@ -58,28 +46,10 @@
   titleTransitionName={titleMorphName}
   onback={() => navigator.pop()}
 >
-  {#snippet actions()}
-    <!-- the ticket's Mark done, echoed in the bar once it has scrolled away (never two at once) -->
-    {#if !ticketActionInView}
-      <button
-        class={['barButton', 'barDone', done && 'isDone']}
-        id="markStepDoneBar"
-        aria-label={done ? 'Mark not done' : 'Mark done'}
-        aria-pressed={done}
-        onclick={() => toggleStepDone(step)}
-        {@attach pulse(done)}
-        in:popIn
-        out:popOut
-      >
-        <Icon name="check" />
-      </button>
-    {/if}
-  {/snippet}
-
   <div class="column" {@attach glideOnReflow}>
-    <div {@attach watchTicketAction}><StepTicket {step} /></div>
+    <StepTicket {step} />
+    <PonrGate {step} />
     <MissCallout {step} />
-    <StepMap {step} />
 
     {#if where.items.length}
       <section>
@@ -97,6 +67,9 @@
         <Bullets items={tips} ownerId={step.id} />
       </section>
     {/if}
+
+    <!-- after the reading: a 330px map pushed Where / Bring / Tips below the fold -->
+    <StepMap {step} />
 
     {#if reward.items.length}
       <section>
@@ -125,6 +98,7 @@
     {/if}
 
     <StepFooter {step} />
+    <StepDoneBar {step} />
   </div>
 </Screen>
 
@@ -132,23 +106,27 @@
   /* the title in ticket type: condensed, upper case, balanced over its lines */
   :global(#screen-step .largeTitle) {
     font: var(--font-ticket);
-    font-size: 38px;
     letter-spacing: var(--tracking-display);
     text-transform: uppercase;
     text-wrap: balance;
     overflow-wrap: anywhere;
+    view-transition-class: step-title;
+  }
+  /* a tapped title (a row's, a ticket's, the Done bar's) morphs into this one (transitionNames.ts): it flies ahead of the
+     page, clipped to its box as it grows from one line to three, and the tapped line swaps for the title in a blink, so
+     neither spills over the bars nor leaves a grey ghost of both on the way */
+  :global(::view-transition-group(.step-title)) {
+    overflow: clip;
+    animation-duration: var(--duration-screen);
+    /* front-loaded: the title is home before the page under it arrives, instead of printing over its ticket */
+    animation-timing-function: var(--ease-out);
+  }
+  :global(::view-transition-old(.step-title)),
+  :global(::view-transition-new(.step-title)) {
+    animation-duration: 110ms;
   }
   section {
     min-width: 0;
-  }
-  .barDone {
-    transition:
-      color var(--duration-base) var(--ease-out),
-      background-color var(--duration-base) var(--ease-out);
-  }
-  .barDone.isDone {
-    color: var(--color-on-success);
-    background: var(--color-success);
   }
   .reward {
     padding: var(--space-3) var(--space-4);

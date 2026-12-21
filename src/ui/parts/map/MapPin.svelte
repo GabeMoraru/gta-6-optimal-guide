@@ -1,7 +1,8 @@
 <!-- One pin on the poster, printed in ink: a dot in its chapter's ink (bigger for story missions, hollow when only the
      district is known), a silver diamond for a collectible, a numbered pill for a cluster. Only the current story
      mission is printed in full sun yellow, with a slow ring and its name on a flag; open missables carry a coral
-     ring; done ones fade. The 44 px button is invisible around its mark. -->
+     ring; done ones fade. Pins off the way ahead print `faint`: a small pale dot (a count, for a cluster), still
+     tappable. The 44 px button is invisible around its mark. -->
 <script lang="ts">
   import {cubicOut} from 'svelte/easing';
   import {fade, scale} from 'svelte/transition';
@@ -14,6 +15,7 @@
     tappable,
     selected = false,
     landed = false,
+    faint = false,
     ink,
     onpick,
   }: {
@@ -22,6 +24,8 @@
     selected?: boolean;
     /** a flight just landed here: an ink drop spreads once */
     landed?: boolean;
+    /** off the way ahead: printed small and pale */
+    faint?: boolean;
     /** the lone pin's ink (its chapter) */
     ink: string;
     onpick: (cluster: MapCluster) => void;
@@ -58,6 +62,7 @@
     lone?.approximate && 'approximate',
     !lone && holdsMissable && 'holdsMissable',
     selected && 'selected',
+    faint && 'faint',
     !tappable && 'untappable',
   ]}
   style:--ink={ink}
@@ -135,7 +140,7 @@
   .collectible .mark {
     width: 11px;
     height: 11px;
-    border-radius: 2px;
+    border-radius: var(--radius-2xs);
     transform: rotate(45deg);
     background: linear-gradient(135deg, var(--foil-light), var(--foil-mid) 55%, var(--foil-shadow));
     box-shadow: 0 0 0 1.5px var(--color-background);
@@ -145,7 +150,7 @@
     min-width: 26px;
     height: 26px;
     padding: 0 7px;
-    border-radius: 13px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface-raised);
     box-shadow:
       inset 0 0 0 1.5px var(--color-line-strong),
@@ -158,7 +163,7 @@
   }
   .count {
     font: var(--font-serial);
-    font-size: 13px;
+    font-size: var(--font-size-display-xs);
     font-variant-numeric: tabular-nums;
     color: var(--color-text);
   }
@@ -177,6 +182,28 @@
       0 0 0 2px var(--color-background),
       0 0 0 4px var(--color-text),
       0 4px 12px color-mix(in srgb, var(--color-background) 60%, transparent);
+  }
+  /* off the way ahead: a pale dot, no ring; a cluster keeps its count, quieter */
+  .faint .mark {
+    width: 7px;
+    height: 7px;
+    opacity: 0.5;
+    box-shadow: 0 0 0 1.5px var(--color-background);
+  }
+  .faint.approximate .mark {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .cluster.faint .mark {
+    width: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    opacity: 0.6;
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  .cluster.faint .count {
+    color: var(--color-text-muted);
   }
   .collectible.selected .mark {
     transform: rotate(45deg) scale(1.45);
@@ -205,12 +232,12 @@
     bottom: 18px;
     max-width: 170px;
     padding: 4px 8px 3px;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     translate: -50% 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font: 800 13px/1.1 var(--font-family-display);
+    font: 800 var(--font-size-display-xs) / 1.1 var(--font-family-display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-on-accent);

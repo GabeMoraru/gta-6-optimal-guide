@@ -6,7 +6,7 @@ import type {Camera} from '../../../model/map.ts';
 
 export interface PosterCameraControls {
   camera: () => Camera;
-  /** moves the camera this frame (clamped to the poster) */
+  /** moves the camera (clamped to the poster); the screen catches up in the next frame */
   setCamera: (next: Camera) => void;
   /** `from` zoomed by `factor` about a screen point, within the zoom limits */
   zoomAbout: (from: Camera, factor: number, screenX: number, screenY: number) => Camera;
@@ -32,13 +32,17 @@ export const posterGestures = (controls: PosterCameraControls) => (element: HTML
     downAt = {x: 0, y: 0},
     lastTap: {time: number; x: number; y: number} | null = null,
     panSamples: {time: number; x: number; y: number}[] = [];
+  // measured when a finger lands (and after a resize or scroll), not on every move
+  let rect: DOMRect | null = null;
+  const forgetRect = () => (rect = null);
   const local = (event: PointerEvent | WheelEvent) => {
-    const rect = element.getBoundingClientRect();
+    rect ??= element.getBoundingClientRect();
     return {x: event.clientX - rect.left, y: event.clientY - rect.top};
   };
   const onDown = (event: PointerEvent) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     stopMotion();
+    if (pointers.size === 0) forgetRect();
     const point = local(event);
     pointers.set(event.pointerId, point);
     if (pointers.size === 1) {
@@ -146,8 +150,12 @@ export const posterGestures = (controls: PosterCameraControls) => (element: HTML
     ['wheel', onWheel as EventListener, {passive: false}],
   ];
   for (const [type, listener, options] of listeners) element.addEventListener(type, listener, options);
+  addEventListener('resize', forgetRect);
+  addEventListener('scroll', forgetRect, true);
   return () => {
     cancelWheelSettle();
+    removeEventListener('resize', forgetRect);
+    removeEventListener('scroll', forgetRect, true);
     for (const [type, listener, options] of listeners) element.removeEventListener(type, listener, options);
   };
 };

@@ -76,7 +76,7 @@
     gap: 6px;
     min-height: 44px;
     padding: 0 var(--space-3);
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font: var(--font-footnote);
     color: var(--color-text-muted);
     text-decoration: none;
@@ -116,8 +116,10 @@
     grid-column: 2;
     text-align: right;
   }
+  /* at a larger text size the serial drops under the label whole, never split as NO. / 063 */
   .direction {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     font: var(--font-caption);
@@ -129,7 +131,8 @@
     justify-content: flex-end;
   }
   .direction .serial {
-    font-size: 12px;
+    white-space: nowrap;
+    font-size: var(--font-size-display-xs);
     color: var(--color-text-faint);
   }
   .direction :global(svg) {

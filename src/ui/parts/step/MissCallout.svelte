@@ -73,7 +73,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 var(--space-2);
-    font: 800 15px/1 var(--font-family-display);
+    font: var(--font-serial);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--callout-ink);
@@ -146,7 +146,7 @@
   .distance {
     grid-column: 1;
     margin-top: 2px;
-    font-size: 13px;
+    font-size: var(--font-size-footnote);
     color: var(--callout-ink);
   }
   .closer :global(svg) {

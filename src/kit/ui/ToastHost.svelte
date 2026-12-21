@@ -1,13 +1,20 @@
-<!-- The toast of kit/toasts.svelte.ts: slides up above the home indicator (and the keyboard), slides away. -->
+<!-- The toast of kit/toasts.svelte.ts: slides up above the home indicator (and the keyboard), slides away. It holds
+     still while the screen changes under it (its own view-transition-name). -->
 <script lang="ts">
   import {dismissToast, toasts} from '../toasts.svelte.ts';
   import {rise} from '../transitions.ts';
+
+  /** a toast on its way out gives up the name: two elements with one name would cancel a screen change meanwhile */
+  const riseAwayUnnamed = (toast: HTMLElement, options: Parameters<typeof rise>[1]) => {
+    toast.style.viewTransitionName = 'none';
+    return rise(toast, options);
+  };
 </script>
 
 {#key toasts.current?.id}
   {#if toasts.current}
     {@const shown = toasts.current}
-    <div class="toast" role="status" in:rise|global={{y: 40}} out:rise|global={{y: 40, duration: 220}}>
+    <div class="toast" role="status" in:rise|global={{y: 40}} out:riseAwayUnnamed|global={{y: 40, duration: 220}}>
       <span class="message">{shown.message}</span>
       {#if shown.actionLabel}
         <button
@@ -43,6 +50,15 @@
     backdrop-filter: blur(20px) saturate(1.4);
     box-shadow: var(--shadow-floating);
     font: var(--font-callout);
+    view-transition-name: toast;
+  }
+  /* a screen change slides the page, not the toast: it stays where it is, live, and its old picture is dropped */
+  ::view-transition-group(toast),
+  ::view-transition-new(toast) {
+    animation: none;
+  }
+  ::view-transition-old(toast) {
+    display: none;
   }
   .message {
     flex: 1;

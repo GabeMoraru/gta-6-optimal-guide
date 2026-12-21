@@ -31,7 +31,7 @@
     position: relative;
     width: 51px;
     height: 31px;
-    border-radius: 16px;
+    border-radius: var(--radius-pill);
     background: var(--color-surface-pressed);
     box-shadow: inset 0 0 0 1px var(--color-line-strong);
     transition: background-color var(--duration-fast) var(--ease-out);

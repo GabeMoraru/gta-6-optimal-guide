@@ -22,6 +22,45 @@ export function fromPosterPixels([px, py]: Point): Point {
     (py - MAP_CALIBRATION.frameTopFraction * POSTER_HEIGHT) / FRAME_SIDE_PX,
   ];
 }
+/** The poster ships as a grid of WebP tiles (scripts/poster-tiles.js), so a step's crop decodes only the tiles it shows,
+    not 10.8 MP. Each tile reaches this far into its right and bottom neighbours: scaled, their edges overlap, no seam. */
+export const POSTER_TILE_COLUMNS = 5;
+export const POSTER_TILE_ROWS = 5;
+export const POSTER_TILE_OVERLAP_PX = 1;
+export interface PosterTile {
+  column: number;
+  row: number;
+  /** poster pixels */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+const tileEdges = (size: number, count: number) =>
+  Array.from({length: count + 1}, (_, index) => Math.round((size * index) / count));
+export const POSTER_TILES: PosterTile[] = (() => {
+  const columnEdges = tileEdges(POSTER_WIDTH, POSTER_TILE_COLUMNS),
+    rowEdges = tileEdges(POSTER_HEIGHT, POSTER_TILE_ROWS);
+  return rowEdges.slice(1).flatMap((_, row) =>
+    columnEdges.slice(1).map((_, column) => {
+      const left = columnEdges[column],
+        top = rowEdges[row];
+      return {
+        column,
+        row,
+        left,
+        top,
+        width: Math.min(POSTER_WIDTH, columnEdges[column + 1] + POSTER_TILE_OVERLAP_PX) - left,
+        height: Math.min(POSTER_HEIGHT, rowEdges[row + 1] + POSTER_TILE_OVERLAP_PX) - top,
+      };
+    }),
+  );
+})();
+/** the tiles a box of poster pixels [left, top, right, bottom] touches */
+export const posterTilesIn = (left: number, top: number, right: number, bottom: number) =>
+  POSTER_TILES.filter(
+    (tile) => tile.left < right && tile.left + tile.width > left && tile.top < bottom && tile.top + tile.height > top,
+  );
 /** the radius of a district ("approximate area") ring, in poster pixels */
 export const AREA_RING_RADIUS_PX = 0.016 * FRAME_SIDE_PX;
 export const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);

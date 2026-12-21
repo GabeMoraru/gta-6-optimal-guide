@@ -10,6 +10,7 @@
   import {glideOnReflow} from '../glideOnReflow.ts';
   import RegionMap from './RegionMap.svelte';
   import StreetView from './StreetView.svelte';
+  import {radioGroupKeys} from '../radioGroupKeys.ts';
 
   let {step}: {step: Step} = $props();
 
@@ -42,6 +43,10 @@
   );
   const viewForSpot = (spotNumber: number) => views.findIndex((each) => each.focus === spotNumber);
   const pinChip = $derived(views.length > 1 && views[0].focus === 'pin');
+  // spots that all share one name (possible spawns) print as numbers only: the location line names the chosen one
+  // one spot whose street view is the only one: the map and the location line already show it, a chip would be a dead control
+  const onlySpotAlreadyShown = $derived(spots.length === 1 && !pinChip && views.length === 1 && views[0].focus === 1);
+  const spotsShareOneName = $derived(spots.length > 1 && new Set(spots.map((spot) => spot[2])).size === 1);
   // the location line says what the map shows: it changes with the level and the street view
   const locationKey = $derived(level === 'street' && view ? view.img : 'region');
 
@@ -56,7 +61,13 @@
     <div class="head">
       <h2 class="sectionLabel">Map</h2>
       {#if views.length}
-        <div class="segmented levels" role="radiogroup" aria-label="Map detail" in:rise={{y: 6}}>
+        <div
+          class="segmented levels"
+          role="radiogroup"
+          {@attach radioGroupKeys}
+          aria-label="Map detail"
+          in:rise={{y: 6}}
+        >
           {#each [['street', 'Street'], ['region', 'Region']] as const as [key, label] (key)}
             <button role="radio" aria-checked={level === key} onclick={() => (chosenLevel = key)}>{label}</button>
           {/each}
@@ -94,7 +105,7 @@
       </p>
     {/key}
 
-    {#if spots.length && spots.length <= 8}
+    {#if spots.length && spots.length <= 8 && !onlySpotAlreadyShown}
       <div class="spots">
         {#if pinChip}
           <button class="spotChip" aria-pressed={level === 'street' && viewIndex === 0} onclick={() => showView(0)}>
@@ -104,11 +115,12 @@
         {#each spots as [, , name], index (name + index)}
           {#if viewForSpot(index + 1) > -1}
             <button
-              class="spotChip"
+              class={['spotChip', spotsShareOneName && 'numberOnly']}
+              aria-label={spotsShareOneName ? `${index + 1}. ${name}` : undefined}
               aria-pressed={level === 'street' && viewIndex === viewForSpot(index + 1)}
               onclick={() => showView(viewForSpot(index + 1))}
             >
-              <i>{index + 1}</i>{name}
+              <i>{index + 1}</i>{#if !spotsShareOneName}{name}{/if}
             </button>
           {:else}
             <span class="spotChip still"><i>{index + 1}</i>{name}</span>
@@ -147,13 +159,13 @@
   }
   .head {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
     min-height: 48px;
   }
   .head .sectionLabel {
-    margin-bottom: var(--space-1);
+    margin: 0;
   }
   .levels {
     width: 180px;
@@ -219,7 +231,11 @@
     font: var(--font-footnote);
     color: var(--color-text-muted);
   }
-  .location > span + span::before {
+  /* the place on its own line, its details below it, separated by dots between them only */
+  .location .label {
+    flex-basis: 100%;
+  }
+  .location > span:not(.label) + span::before {
     content: '·';
     margin-right: var(--space-2);
     color: var(--color-text-faint);
@@ -253,7 +269,7 @@
     max-width: 100%;
     padding: 0 var(--space-3) 0 6px;
     border: 0;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font: var(--font-footnote);
     font-weight: 600;
     color: var(--color-text);
@@ -263,6 +279,11 @@
     transition:
       box-shadow var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
+  }
+  .spotChip.numberOnly {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
   }
   .spotChip.still {
     min-height: 36px;
@@ -276,7 +297,7 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    font: 800 13px/1 var(--font-family-display);
+    font: 800 var(--font-size-display-xs) / 1 var(--font-family-display);
     font-style: normal;
     color: var(--color-background);
     background: var(--color-text-muted);
@@ -311,7 +332,8 @@
     padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-medium);
-    font: var(--font-callout);
+    /* body, not callout: iOS zooms into a field under 16px, and pinch zoom is on (index.html) */
+    font: var(--font-body);
     color: var(--color-text);
     background: var(--color-surface-raised);
     box-shadow: inset 0 0 0 1px var(--color-line-strong);

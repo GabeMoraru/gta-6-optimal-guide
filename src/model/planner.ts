@@ -123,8 +123,12 @@ export function planSession(progress: StoryProgress, choice: PlannerChoice, chec
   const budget = BUDGET_MINUTES[choice.minutes] ?? 60;
   const candidates: PlannedStep[] = [],
     blocked: Plan['blocked'] = [];
+  const storyStep = storyStepOf(progress);
+  // the Prologue is linear (Lucia in prison): nothing else is reachable until free roam opens with Chapter 1
+  const freeRoamOpen = storyStep.chapter !== 0;
   for (const step of STEPS) {
     if (!isAvailable(progress, step) || step.g === 'always') continue;
+    if (!freeRoamOpen && step !== storyStep) continue;
     if (!playableBy(step, choice.who === 'any' ? 'all' : choice.who)) continue;
     const verdict = scoreOf(progress, step, checking, choice.timeOfDay);
     if ('blocked' in verdict) {
@@ -140,7 +144,7 @@ export function planSession(progress: StoryProgress, choice: PlannerChoice, chec
       region: regionOf(step),
     });
   }
-  const story = candidates.find((candidate) => candidate.step === storyStepOf(progress)) ?? null;
+  const story = candidates.find((candidate) => candidate.step === storyStep) ?? null;
   const picked: PlannedStep[] = [];
   let usedMinutes = story ? story.minutes : 0;
   const remaining = candidates.filter((candidate) => candidate !== story);

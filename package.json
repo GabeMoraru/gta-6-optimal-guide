@@ -20,6 +20,7 @@
     "test:install": "playwright install chromium",
     "test:rules": "firebase emulators:exec --only firestore --project demo-rulescheck \"node test/support/rules.js\"",
     "assets": "node scripts/assets.js",
+    "poster-tiles": "node scripts/poster-tiles.js",
     "create-app": "node scripts/create-app.js",
     "sync-base": "node scripts/sync-base.js"
   },

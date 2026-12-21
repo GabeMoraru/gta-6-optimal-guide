@@ -36,7 +36,7 @@
     type="text"
     inputmode="decimal"
     autocomplete="off"
-    placeholder="$0"
+    placeholder="e.g. 75k"
     id="money-{account}"
     aria-invalid={invalid}
     aria-describedby={invalid ? `money-${account}-error` : undefined}
@@ -62,10 +62,12 @@
     color: var(--color-text-muted);
   }
   .field {
-    font-size: 20px;
+    font-size: var(--font-size-display-l);
     color: var(--color-money);
   }
+  /* not an amount: no money ink */
   .field[aria-invalid='true'] {
+    color: var(--color-text);
     box-shadow: inset 0 0 0 2px var(--color-danger);
   }
   .error {

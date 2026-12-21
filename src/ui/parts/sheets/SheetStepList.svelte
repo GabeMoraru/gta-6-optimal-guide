@@ -6,7 +6,12 @@
   import type {Step} from '../../../model/guide.ts';
   import StepRow from '../StepRow.svelte';
 
-  let {steps, close, detail}: {steps: Step[]; close: () => void; detail?: Snippet<[Step]>} = $props();
+  let {
+    steps,
+    close,
+    detail,
+    showMissableTag = true,
+  }: {steps: Step[]; close: () => void; detail?: Snippet<[Step]>; showMissableTag?: boolean} = $props();
 
   /** StepRow's title button opens the step itself; the sheet gets out of the way first (capture runs before it) */
   function closeBeforeOpeningStep(event: MouseEvent) {
@@ -17,7 +22,7 @@
 <div class="rows ticket" onclickcapture={closeBeforeOpeningStep}>
   {#each steps as step (step.id)}
     <div class="row" transition:fold>
-      <StepRow {step} morph={false} />
+      <StepRow {step} morph={false} {showMissableTag} />
       {#if detail}<p class="detail">{@render detail(step)}</p>{/if}
     </div>
   {/each}

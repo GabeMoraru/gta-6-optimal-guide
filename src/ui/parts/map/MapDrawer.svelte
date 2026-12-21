@@ -73,7 +73,7 @@
   .heading {
     flex: 1;
     min-width: 0;
-    font: 800 15px/1 var(--font-family-display);
+    font: var(--font-serial);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     overflow: hidden;
@@ -103,5 +103,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-3) var(--space-4) var(--space-4);
+    /* rows scrolling through the padding fade under the band and the ticket's foot instead of cutting off */
+    mask-image: linear-gradient(transparent, black var(--space-3), black calc(100% - var(--space-4)), transparent);
   }
 </style>

@@ -7,11 +7,12 @@
   import {haptic} from '../../kit/haptics.ts';
   import type {SheetProps} from '../../kit/sheets.svelte.ts';
   import {rise} from '../../kit/transitions.ts';
-  import {shortTitle, stepById, type Step} from '../../model/guide.ts';
+  import {WHO_LABEL, shortTitle, stepById, type Step} from '../../model/guide.ts';
   import {MONEY_GATES} from '../../model/money.ts';
   import {PLANNER_MINUTES, planSession, type PlannedStep, type PlannerChoice} from '../../model/planner.ts';
   import {isAvailable} from '../../model/story.ts';
   import SheetStepList from '../parts/sheets/SheetStepList.svelte';
+  import {radioGroupKeys} from '../parts/radioGroupKeys.ts';
 
   let {close}: SheetProps = $props();
 
@@ -26,9 +27,9 @@
       key: 'who',
       label: 'Playing as',
       options: [
-        ['any', 'Either'],
-        ['J', 'Jason'],
-        ['L', 'Lucia'],
+        ['any', WHO_LABEL.any],
+        ['J', WHO_LABEL.J],
+        ['L', WHO_LABEL.L],
       ],
     },
     {
@@ -56,9 +57,11 @@
       ]),
     ),
   );
-  function minutesAndReasonsOf(step: Step) {
+  /** "~20 min", then each reason: the pieces a detail line wraps between, never inside */
+  function detailPiecesOf(step: Step) {
     const item = plannedById.get(step.id);
-    return item ? `~${item.minutes} min` + item.reasons.map((reason) => ' · ' + reason).join('') : '';
+    const pieces = item ? [`~${item.minutes} min`, ...item.reasons] : [];
+    return pieces.map((piece, index) => (index < pieces.length - 1 ? piece + ' ·' : piece));
   }
   const stepsOf = (items: PlannedStep[]) => items.map((item) => item.step);
   const nightBlocked = $derived(plan.blocked.filter((blocked) => blocked.night));
@@ -74,24 +77,31 @@
   }
 </script>
 
-{#snippet minutesAndReasons(step: Step)}{minutesAndReasonsOf(step)}{/snippet}
-
-{#snippet blockedList(list: typeof plan.blocked)}
-  {#each list as blocked, index (blocked.step.id)}<button
-      class="linkButton"
-      onclick={() => openBlockedStep(blocked.step)}
-    >
-      {shortTitle(blocked.step)}
-    </button> <span class="why">({blocked.why.replace(/^Night only \(|\)$/g, '')})</span>{index < list.length - 1
-      ? ', '
-      : ''}
+{#snippet minutesAndReasons(step: Step)}
+  {#each detailPiecesOf(step) as piece, index (index)}
+    <span class="piece">{piece}</span>
   {/each}
+{/snippet}
+
+<!-- one blocked step per line, each its own 44px link: a run of inline links wrapped into tall gaps -->
+{#snippet blockedList(label: string, list: typeof plan.blocked)}
+  <li>
+    {label}
+    <ul class="blocked">
+      {#each list as blocked (blocked.step.id)}
+        <li>
+          <button class="linkButton" onclick={() => openBlockedStep(blocked.step)}>{shortTitle(blocked.step)}</button>
+          <span class="why">{blocked.why.replace(/^Night only \(|\)$/g, '')}</span>
+        </li>
+      {/each}
+    </ul>
+  </li>
 {/snippet}
 
 <div class="controls">
   {#each CONTROLS as control (control.key)}
     <span class="controlLabel" id="plannerLabel-{control.key}">{control.label}</span>
-    <div class="segmented" role="radiogroup" aria-labelledby="plannerLabel-{control.key}">
+    <div class="segmented" role="radiogroup" {@attach radioGroupKeys} aria-labelledby="plannerLabel-{control.key}">
       {#each control.options as [value, label] (value)}
         <button
           role="radio"
@@ -111,7 +121,8 @@
     <p class="from">
       From {#key currentStoryStep().id}<strong class="current" in:rise={{y: 4}}>
           {shortTitle(currentStoryStep())}
-        </strong>{/key} · {plan.candidateCount} steps open
+        </strong>{/key} · {plan.candidateCount}
+      {plan.candidateCount === 1 ? 'step' : 'steps'} open
     </p>
     {#if plan.regions.length || plan.story}
       <h3 class="sectionLabel">Suggested<span class="count">~{plan.usedMinutes} of {plan.budget} min</span></h3>
@@ -134,33 +145,35 @@
         {/if}
       </ol>
     {:else}
-      <p class="empty">Nothing open matches. Try “Either” or “Any time”.</p>
+      <p class="empty">Nothing open matches. Try “{WHO_LABEL.any}” or “Any time”.</p>
     {/if}
 
-    <h3 class="sectionLabel">Not in this plan</h3>
-    <ul class="bullets">
-      {#if nightBlocked.length}<li>Night only: {@render blockedList(nightBlocked)}</li>{/if}
-      {#if moneyBlocked.length}<li>Can't pay yet: {@render blockedList(moneyBlocked)}</li>{/if}
-      {#if askForBalances}
-        <li>
-          Enter your balances under <button
-            class="linkButton"
-            id="plannerOpenMoney"
-            onclick={() => {
-              close();
-              showTab('story');
-            }}
-          >
-            Story › Money
-          </button> to check fees.
-        </li>
-      {/if}
-      <li>Between stops: scan WAiNK targets, flamingos and cards on the way.</li>
+    {#if nightBlocked.length || moneyBlocked.length || askForBalances}
+      <h3 class="sectionLabel">Not in this plan</h3>
+      <ul class="bullets">
+        {#if nightBlocked.length}{@render blockedList('Night only', nightBlocked)}{/if}
+        {#if moneyBlocked.length}{@render blockedList('Can’t pay yet', moneyBlocked)}{/if}
+        {#if askForBalances}
+          <li>
+            Enter your balances under <button
+              class="linkButton"
+              id="plannerOpenMoney"
+              onclick={() => {
+                close();
+                showTab('story');
+              }}
+            >
+              Story › Money
+            </button> to check fees.
+          </li>
+        {/if}
+      </ul>
+    {/if}
+    <ul class="bullets fine">
+      {#if plan.regions.length}<li>Between stops: scan WAiNK targets, flamingos and cards.</li>{/if}
+      <li>Order: timed and closing missables, then payable fees, then valuable stops close together.</li>
+      <li>Times are rough: story ~30 min, side ~20, phone ~2.</li>
     </ul>
-    <p class="fine">
-      Estimates are rough (story ~30 min, side ~20, phone tasks ~2). Order: timed and closing missables first, then
-      payable fees, then valuable stops near each other.
-    </p>
   </div>
 {/key}
 
@@ -220,12 +233,35 @@
     font: var(--font-callout);
     color: var(--color-text-muted);
   }
+  /* a detail line wraps between its pieces ("~20 min ·", "Night: 9 PM–4 AM"), never inside one */
+  .piece {
+    display: inline-block;
+    /* the word space Svelte trims between each block's spans */
+    margin-right: 0.3em;
+  }
+  .blocked {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blocked li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+  }
+  .blocked .linkButton {
+    text-align: left;
+  }
   .why {
     color: var(--color-text-muted);
   }
   .fine {
+    gap: var(--space-1);
     margin: var(--space-4) 0 0;
+    color: var(--color-text-muted);
+  }
+  .fine > li {
     font: var(--font-footnote);
-    color: var(--color-text-faint);
   }
 </style>

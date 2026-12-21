@@ -44,12 +44,12 @@
   }
   .value {
     display: inline-block;
-    font: 900 64px/0.85 var(--font-family-display);
+    font: 900 var(--font-size-display-5xl) / 0.85 var(--font-family-display);
     color: var(--color-text);
   }
   .target {
     margin-left: calc(var(--space-2) * -1);
-    font: 800 26px/1 var(--font-family-display);
+    font: 800 var(--font-size-display-xl) / 1 var(--font-family-display);
     color: var(--color-text-muted);
   }
   .verb {
@@ -62,8 +62,8 @@
     align-self: center;
     margin-left: auto;
     padding: 4px 10px;
-    border-radius: 6px;
-    font: 900 18px/1 var(--font-family-display);
+    border-radius: var(--radius-xs);
+    font: 900 var(--font-size-display-m) / 1 var(--font-family-display);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--color-on-success);
@@ -75,7 +75,7 @@
   }
   .meter {
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
   }
   .facts {
     display: flex;

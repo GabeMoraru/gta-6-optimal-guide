@@ -94,7 +94,6 @@
       Content compiled from PowerPyx, VGC, KeenGamer, GTA Boss, vice-city.app and others; map imagery © Rockstar Games.
       Not affiliated with Rockstar.
     </li>
-    <li class="groupRow">Motion<span class="detail">Follows Reduce Motion</span></li>
   </ul>
 </div>
 
@@ -137,7 +136,7 @@
     color: var(--color-text-muted);
   }
   .counts strong {
-    font-size: 17px;
+    font-size: var(--font-size-body);
     color: var(--color-text);
   }
   .about {

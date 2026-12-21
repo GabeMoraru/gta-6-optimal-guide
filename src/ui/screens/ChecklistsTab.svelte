@@ -1,14 +1,21 @@
 <!-- The Checklists tab: the 100% readout (trophies, sets complete, gang operations), then the collectible sets as play
-     spots on a ticket (card sets under their own heading with a total), then the trophy list. The 1,215 collectibles
-     load as their own chunk on first visit; skeleton spots hold their place until then. -->
+     spots on a ticket (the 20 card sets folded into one Cards spot that unfolds them), then the doors to the trophy list
+     and the gang operations. The 1,215 collectibles load as their own chunk on first visit; skeleton spots hold their
+     place until then. -->
+<script module lang="ts">
+  /** the card sets stay unfolded while the app is open: back from a card set lands on the list it was opened from */
+  const cardSetsDisclosure = $state({open: false});
+</script>
+
 <script lang="ts">
   import {lazyData, loadCollectibles} from '../../app/lazyData.svelte.ts';
   import {navigator} from '../../app/navigation.svelte.ts';
   import {progressDocument} from '../../app/progress.svelte.ts';
-  import {reveal as revealList} from '../../kit/transitions.ts';
+  import {fold, reveal as revealList} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
   import {countFound} from '../../model/checklists.ts';
-  import {TROPHIES} from '../../model/guide.ts';
+  import {GANG_STEPS, TROPHIES} from '../../model/guide.ts';
+  import {countDone} from '../../model/story.ts';
   import HundredPercentStrip from '../parts/lists/HundredPercentStrip.svelte';
   import PlaySpotRow from '../parts/lists/PlaySpotRow.svelte';
 
@@ -33,16 +40,15 @@
   const cardsTotal = $derived(cardSets.reduce((sum, each) => sum + each.target, 0));
   const setsComplete = $derived(sets ? sets.filter((each) => each.found >= each.target).length : null);
   const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
+  const gang = $derived(countDone(progressDocument.value, GANG_STEPS));
   const openSet = (setId: string) => navigator.push({screen: 'set', setId});
 </script>
 
-{#snippet spotList(list: NonNullable<typeof sets>)}
-  <div class="spots ticket" {@attach revealList}>
-    {#each list as { set, name, found, target }, index (set.id)}
-      {#if index}<div class="perforation" aria-hidden="true"></div>{/if}
-      <PlaySpotRow rowId="set-{set.id}" {name} {found} {target} onopen={() => openSet(set.id)} />
-    {/each}
-  </div>
+{#snippet spotRows(list: NonNullable<typeof sets>)}
+  {#each list as { set, name, found, target }, index (set.id)}
+    {#if index}<div class="perforation" aria-hidden="true"></div>{/if}
+    <PlaySpotRow rowId="set-{set.id}" {name} {found} {target} onopen={() => openSet(set.id)} />
+  {/each}
 {/snippet}
 
 <Screen id="lists" title="Checklists" largeTitle>
@@ -50,11 +56,26 @@
 
   <h2 class="sectionLabel">Collectibles</h2>
   {#if sets}
-    {@render spotList(otherSets)}
-    <h2 class="sectionLabel">Cards<span class="count">{cardsFound}/{cardsTotal}</span></h2>
-    {@render spotList(cardSets)}
+    <div class="ticket" {@attach revealList}>
+      {@render spotRows(otherSets)}
+      <div class="perforation" aria-hidden="true"></div>
+      <PlaySpotRow
+        rowId="cards"
+        name="Cards · {cardSets.length} sets"
+        found={cardsFound}
+        target={cardsTotal}
+        expanded={cardSetsDisclosure.open}
+        onopen={() => (cardSetsDisclosure.open = !cardSetsDisclosure.open)}
+      />
+      {#if cardSetsDisclosure.open}
+        <div class="cardSets" id="cardSets" transition:fold>
+          <div class="perforation" aria-hidden="true"></div>
+          {@render spotRows(cardSets)}
+        </div>
+      {/if}
+    </div>
   {:else}
-    <div class="spots ticket" aria-busy="true" aria-label="Loading collectibles">
+    <div class="ticket" aria-busy="true" aria-label="Loading collectibles">
       {#each {length: SKELETON_ROWS}, index (index)}
         {#if index}<div class="perforation" aria-hidden="true"></div>{/if}
         <div class="skeleton" aria-hidden="true">
@@ -64,8 +85,8 @@
     </div>
   {/if}
 
-  <h2 class="sectionLabel">Trophies</h2>
-  <div class="spots ticket">
+  <h2 class="sectionLabel">Trophies and gang ops</h2>
+  <div class="ticket">
     <PlaySpotRow
       rowId="trophies"
       name="Trophy list"
@@ -73,16 +94,25 @@
       target={TROPHIES.length}
       onopen={() => navigator.push({screen: 'trophies'})}
     />
+    <div class="perforation" aria-hidden="true"></div>
+    <PlaySpotRow
+      rowId="gangOperations"
+      name="Gang operations"
+      found={gang.done}
+      target={gang.total}
+      onopen={() => navigator.push({screen: 'chapter', chapterKey: 'any'})}
+    />
   </div>
 </Screen>
 
 <style>
-  .spots {
-    border-radius: var(--radius-large);
-  }
   .perforation {
     margin: 0;
     background: var(--perforation), var(--color-surface);
+  }
+  /* the card sets sit a step in from the Cards spot that folds them */
+  .cardSets {
+    background: color-mix(in srgb, var(--color-text) 3%, var(--color-surface));
   }
   .skeleton {
     display: flex;
@@ -103,7 +133,7 @@
   }
   .bars i {
     height: 14px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-text) 6%, transparent), transparent)
       0 0 / 200% 100% var(--color-surface-raised);
     animation: shimmer 1.4s linear infinite;

@@ -11,7 +11,10 @@ export const MAP_CALIBRATION = routeData.calibration;
 export const PLACES = routeData.places as unknown as Record<string, Point>;
 export const GROUPS = routeData.groups as Group[];
 export const STEP_TYPES = routeData.types as unknown as Record<StepType, {label: string}>;
+/** who plays a step, spelled out (Jason, Lucia, Both, Anyone): filters, the step ticket, sentences */
 export const WHO_LABEL = routeData.who as Record<Who, string>;
+/** the same vocabulary as a row's ink chip (J, L, J+L, Any) */
+export const WHO_CHIP: Record<Who, string> = {J: 'J', L: 'L', JL: 'J+L', any: 'Any'};
 export const CHEATSHEET = routeData.cheatsheet as unknown as CheatCard[];
 export const TROPHIES = trophiesData.trophies as Trophy[];
 const APPROACHES = approachesData.approaches as Record<string, Approach>;
@@ -58,6 +61,8 @@ export const stepById = (id: string): Step => {
   if (!step) throw new Error('unknown route step ' + id);
   return step;
 };
+/** the gang operations (robberies), in order */
+export const GANG_STEPS = STEPS.filter((step) => step.type === 'gang');
 /** the main story's missions, in order */
 export const STORY_STEPS = STEPS.filter((step) => step.type === 'story' && step.chapter != null);
 export const TROPHY_BY_ID = new Map(TROPHIES.map((trophy) => [trophy.id, trophy]));
@@ -96,6 +101,10 @@ export const CHAPTERS: Chapter[] = (() => {
   const rank = (chapter: Chapter) => (chapter.number == null ? 1000 : chapter.number);
   return chapters.sort((a, b) => rank(a) - rank(b));
 })();
+/** a group's name where it adds something: null when it only repeats a name already on screen (the chapter's title,
+    the step's own: "Prologue" printed three times) */
+export const groupNameBeside = (group: Group, ...namesAlreadyShown: string[]) =>
+  namesAlreadyShown.some((name) => name.toLowerCase() === group.name.toLowerCase()) ? null : group.name;
 export const chapterOfGroup = (groupId: string) =>
   CHAPTERS.find((chapter) => chapter.groups.some((group) => group.id === groupId))!;
 export const stepsOfChapter = (chapter: Chapter) =>

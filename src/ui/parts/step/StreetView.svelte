@@ -106,7 +106,7 @@
   .place {
     position: absolute;
     white-space: nowrap;
-    font: 650 11.5px/1.1 var(--font-family-text);
+    font: 650 var(--font-size-caption) / 1.1 var(--font-family-text);
     letter-spacing: 0.02em;
     color: var(--color-text);
     text-shadow: var(--halo);
@@ -117,7 +117,6 @@
   }
   .place {
     padding-left: 10px;
-    font-size: 12px;
     transform: translate(-4px, -50%);
   }
   .place::before {
@@ -181,7 +180,7 @@
     height: 22px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    font: 800 13px/1 var(--font-family-display);
+    font: 800 var(--font-size-display-xs) / 1 var(--font-family-display);
     color: var(--color-text);
     background: var(--color-background);
     box-shadow:
@@ -191,7 +190,7 @@
   .spot.focus {
     width: 28px;
     height: 28px;
-    font-size: 16px;
+    font-size: var(--font-size-display-s);
     color: var(--color-on-accent);
     background: var(--color-accent);
     box-shadow:

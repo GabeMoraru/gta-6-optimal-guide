@@ -17,6 +17,8 @@
   const streetView = $derived(item.view ? lazyData.streetViews?.STREET_VIEWS[item.view]?.[0] : undefined);
   const found = $derived(!!progressDocument.value.found[item.id]);
   const noteBullets = $derived(toBullets(item.note));
+  // rows exist only once the collectibles chunk has loaded
+  const serial = $derived(lazyData.collectibles?.serialOf(item) ?? null);
 </script>
 
 <div class={['collectible', found && 'found', expanded && 'expanded']} data-collectible={item.id}>
@@ -30,7 +32,9 @@
       <span class="box" {@attach pulse(found)}><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
     </button>
     <button class="open" aria-expanded={expanded} onclick={ontoggleexpanded}>
-      <span class="name">{maskSpoilers(item.name, item.set)}</span>
+      <span class="name">
+        {#if serial}<span class="serial">No. {serial}</span>{:else}{maskSpoilers(item.name, item.set)}{/if}
+      </span>
       {#if item.note && !expanded}<span class="preview">{maskSpoilers(item.note, item.set)}</span>{/if}
     </button>
     <span class="chevron" aria-hidden="true"><Icon name="chevronDown" /></span>

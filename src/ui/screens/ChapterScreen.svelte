@@ -8,9 +8,10 @@
   import {pulse, reveal as revealList} from '../../kit/transitions.ts';
   import {untrack} from 'svelte';
   import Screen from '../../kit/ui/Screen.svelte';
-  import {CHAPTERS, STEPS} from '../../model/guide.ts';
+  import {CHAPTERS, STEPS, groupNameBeside} from '../../model/guide.ts';
   import {countDone, isPassed} from '../../model/story.ts';
   import {storyChapterByNumber} from '../../model/storyArc.ts';
+  import {toBullets} from '../../model/text.ts';
   import Rich from '../parts/Rich.svelte';
   import StepRow from '../parts/StepRow.svelte';
 
@@ -37,15 +38,25 @@
 
 <Screen id="chapter" title={chapter.title} largeTitle onback={() => navigator.pop()}>
   <div class="band guilloche" style:--ink={ink}>
-    {#if story}<p class="recap"><Rich text={story.recap} ownerId="chapter-{chapter.key}" emphasis={false} /></p>{/if}
+    {#if story}
+      <ul class="bullets recap">
+        {#each toBullets(story.recap).items as line (line)}
+          <li><Rich text={line} ownerId="chapter-{chapter.key}" emphasis={false} /></li>
+        {/each}
+      </ul>
+    {/if}
     {#if passed}<p class="passed">You're past this chapter. Anything not done here is behind you.</p>{/if}
   </div>
 
   <div class="sections" {@attach scrollToCurrent}>
     {#each sections as { group, steps, done, total } (group.id)}
       <section class="section">
-        <h2 class="sectionLabel">{group.name}<span class="count" {@attach pulse(done)}>{done}/{total}</span></h2>
-        {#if group.note}<p class="note">{group.note}</p>{/if}
+        {#if groupNameBeside(group, chapter.title)}
+          <h2 class="sectionLabel">{group.name}<span class="count" {@attach pulse(done)}>{done}/{total}</span></h2>
+        {/if}
+        {#if group.note}
+          <p class={['note', !groupNameBeside(group, chapter.title) && 'unheaded']}>{group.note}</p>
+        {/if}
         <div class="rows ticket" {@attach revealList}>
           {#each steps as step (step.id)}
             <div class={['rowWrap', isPassed(progressDocument.value, step) && 'passedRow']}>
@@ -64,8 +75,9 @@
     padding: var(--space-4) var(--page-gutter);
   }
   .recap {
-    margin: 0;
-    font: var(--font-callout);
+    gap: var(--space-1);
+  }
+  .recap > li {
     color: var(--color-text);
   }
   .passed {
@@ -76,7 +88,10 @@
   .note {
     margin: calc(var(--space-1) * -1) 0 var(--space-2);
     font: var(--font-footnote);
-    color: var(--color-text-faint);
+    color: var(--color-text-muted);
+  }
+  .note.unheaded {
+    margin-top: var(--space-4);
   }
   .rows {
     border-radius: var(--radius-large);

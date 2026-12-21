@@ -1,11 +1,11 @@
-<!-- Money: the two balances, what Family Savings unlocks on the way to $2M, and the fees the story makes you pay from
-     checking (paid once their step is done). -->
+<!-- Money: the two balances, what Family Savings unlocks on the way to $2M (one track, a tick per perk, then the perks
+     as a list), and the fees the story makes you pay from checking (paid once their step is done). -->
 <script lang="ts">
   import {openStep} from '../../../app/navigation.svelte.ts';
   import {isStepDone, progressDocument} from '../../../app/progress.svelte.ts';
   import {reveal as revealList} from '../../../kit/transitions.ts';
   import {CHEATSHEET} from '../../../model/guide.ts';
-  import {formatMoneyShort, MONEY_GATES, SAVINGS_PERKS} from '../../../model/money.ts';
+  import {formatMoneyShort, MONEY_GATES, SAVINGS_PERKS, savingsTrackFraction} from '../../../model/money.ts';
   import Icon from '../Icon.svelte';
   import Rich from '../Rich.svelte';
   import MoneyField from './MoneyField.svelte';
@@ -38,21 +38,25 @@
 <h2 class="sectionLabel">
   Savings perks<span class="count">{perks.filter((each) => each.reached).length}/{SAVINGS_PERKS.length}</span>
 </h2>
-<ul class="ladder ticket" {@attach revealList}>
-  {#each perks as { amount, perk, reached } (amount)}
-    <li class={['rung', reached && 'reached']}>
-      <span class="amount serial">{formatMoneyShort(amount)}</span>
-      <span class="body">
-        <span class="what">
-          {perk}{#if reached}<span class="tick"><Icon name="check" /></span>{/if}
-        </span>
-        <span class="meter" style:--fraction={fractionOf(money.savings, amount)} style:--meter-ink="var(--color-money)">
-          <span></span>
-        </span>
-      </span>
-    </li>
-  {/each}
-</ul>
+<div class="perks ticket">
+  <div class="track" aria-hidden="true">
+    <span class="meter" style:--fraction={savingsTrackFraction(money.savings)} style:--meter-ink="var(--color-money)">
+      <span></span>
+    </span>
+    {#each perks as { amount, reached }, index (amount)}
+      <span class={['trackTick', reached && 'reached']} style:--at={(index + 1) / perks.length}></span>
+    {/each}
+  </div>
+  <ul class="perkList" {@attach revealList}>
+    {#each perks as { amount, perk, reached } (amount)}
+      <li class={['perk', reached && 'reached']}>
+        <span class="amount serial">{formatMoneyShort(amount)}</span>
+        <span class="what">{perk}</span>
+        {#if reached}<span class="tick"><Icon name="check" /></span>{/if}
+      </li>
+    {/each}
+  </ul>
+</div>
 
 <h2 class="sectionLabel">Fees from checking<span class="count">{gatesPaid}/{MONEY_GATES.length} paid</span></h2>
 <ul class="ladder ticket" {@attach revealList}>
@@ -64,7 +68,13 @@
         {#if gate.paid}
           <span class="tag done">Paid</span>
         {:else}
-          <span class="meter" style:--fraction={fractionOf(money.checking, gate.amount)}><span></span></span>
+          <span
+            class="meter"
+            style:--fraction={fractionOf(money.checking, gate.amount)}
+            style:--meter-ink="var(--color-money)"
+          >
+            <span></span>
+          </span>
         {/if}
       </span>
     </li>
@@ -78,6 +88,59 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
     align-items: start;
+  }
+  .perks {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  /* one savings track; each perk's tick sits at an equal step along it */
+  .track {
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 14px;
+  }
+  .track .meter {
+    height: 8px;
+    border-radius: var(--radius-xs);
+  }
+  .trackTick {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    width: 2px;
+    height: 14px;
+    translate: -100% 0;
+    border-radius: var(--radius-2xs);
+    background: var(--color-text-faint);
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+  .trackTick.reached {
+    background: var(--color-background);
+  }
+  .perkList {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .perk {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font: var(--font-callout);
+    color: var(--color-text-muted);
+  }
+  .perk.reached {
+    color: var(--color-text);
+  }
+  .perk .amount {
+    width: 48px;
+    font-size: var(--font-size-display-s);
+  }
+  .perk .what {
+    flex: 1;
   }
   .ladder {
     margin: 0;
@@ -98,7 +161,7 @@
     flex: none;
     width: 64px;
     text-align: right;
-    font-size: 18px;
+    font-size: var(--font-size-display-m);
     color: var(--color-text-faint);
   }
   .reached .amount {
@@ -110,14 +173,9 @@
     display: grid;
     gap: 6px;
   }
-  .what {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font: var(--font-callout);
-  }
   .tick {
     display: grid;
+    align-self: center;
     color: var(--color-success);
   }
   .tick :global(svg) {

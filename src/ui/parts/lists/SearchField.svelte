@@ -60,6 +60,9 @@
     font: var(--font-body);
     color: var(--color-text);
   }
+  .field:placeholder-shown {
+    padding-right: var(--space-4);
+  }
   .field::-webkit-search-cancel-button {
     display: none;
   }

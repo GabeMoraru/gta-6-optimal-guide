@@ -33,6 +33,8 @@ export interface Preferences {
   planner: PlannerChoice;
   /** collectible sets drawn on the map */
   mapCollectibleSets: string[];
+  /** map pins off the way ahead print faint (on unless turned off) */
+  mapFadeOffWayAhead: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -96,6 +98,7 @@ export function normalizePreferences(saved: unknown): Preferences {
     mapCollectibleSets: Array.isArray(raw.mapCollectibleSets)
       ? raw.mapCollectibleSets.filter((id): id is string => typeof id === 'string')
       : [],
+    mapFadeOffWayAhead: raw.mapFadeOffWayAhead !== false,
   };
 }
 

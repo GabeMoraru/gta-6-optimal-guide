@@ -14,10 +14,10 @@ import {
   type Camera,
 } from './map.ts';
 import type {Preferences} from './progress.ts';
-import {missStateOf, type StoryProgress} from './story.ts';
+import {missStateOf, nextUp, type StoryProgress} from './story.ts';
 import type {Collectible, Point} from './types.ts';
 
-/** how a pin is printed: the current mission in full ink, open missables ringed, done ones faded */
+/** how a pin is printed: Up next in full ink, open missables ringed, done ones faded */
 export type MarkState = 'current' | 'open' | 'missable' | 'done' | 'missed';
 
 /** one pin on the poster */
@@ -52,15 +52,15 @@ export function stepPassesFilters(step: Step, preferences: Preferences, done: Re
 export const filtersActive = (preferences: Preferences) =>
   preferences.types.length > 0 || preferences.who !== 'all' || preferences.hideDone || preferences.onlyMissables;
 
-function stateOfStep(progress: StoryProgress, step: Step): MarkState {
-  if (step.id === progress.storyStepId) return 'current';
+function stateOfStep(progress: StoryProgress, step: Step, upNextStepId: string | undefined): MarkState {
+  if (step.id === upNextStepId) return 'current';
   const miss = missStateOf(progress, step);
   if (step.id in progress.done) return 'done';
   if (miss?.kind === 'missed') return 'missed';
   return miss ? 'missable' : 'open';
 }
 
-/** pins for the steps that pass the filters; `alwaysShownIds` (the current mission, the focused step) pass anyway */
+/** pins for the steps that pass the filters; `alwaysShownIds` (Up next, the focused step) pass anyway */
 export function stepMarks(
   steps: Step[],
   progress: StoryProgress,
@@ -68,11 +68,12 @@ export function stepMarks(
   alwaysShownIds: (string | null | undefined)[] = [],
 ): MapMark[] {
   const marks: MapMark[] = [];
+  const upNextStepId = nextUp(progress)?.id;
   for (const step of steps) {
     const point = pointOf(step);
     const always = alwaysShownIds.includes(step.id);
     if (!point || (!always && !stepPassesFilters(step, preferences, progress.done))) continue;
-    const state = stateOfStep(progress, step);
+    const state = stateOfStep(progress, step, upNextStepId);
     marks.push({
       key: 'step:' + step.id,
       kind: 'step',

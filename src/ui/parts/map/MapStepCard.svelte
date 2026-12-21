@@ -4,7 +4,7 @@
   import {openStep} from '../../../app/navigation.svelte.ts';
   import {currentStoryStep, isStepDone, progressDocument, toggleStepDone} from '../../../app/progress.svelte.ts';
   import {pulse} from '../../../kit/transitions.ts';
-  import {STEPS, areaNameOf, chapterOfGroup, isTimed, type Step} from '../../../model/guide.ts';
+  import {STEPS, WHO_CHIP, areaNameOf, chapterOfGroup, isTimed, type Step} from '../../../model/guide.ts';
   import {missStateOf} from '../../../model/story.ts';
   import {toBullets} from '../../../model/text.ts';
   import Icon from '../Icon.svelte';
@@ -29,12 +29,12 @@
 >
   <h2 class="title"><Rich text={step.t} ownerId={step.id} emphasis={false} /></h2>
   <p class="facts">
-    <span class={['who', step.who]}>{step.who === 'any' ? 'Either' : step.who === 'JL' ? 'J+L' : step.who}</span>
+    <span class={['who', step.who]}>{WHO_CHIP[step.who]}</span>
     {#if here}<span class="tag hereTag">Up next</span>{/if}
     {#if done}<span class="tag done"><Icon name="check" />Done</span>
     {:else if miss?.kind === 'missed'}<span class="tag">Missed</span>
     {:else if miss && miss.kind !== 'done'}
-      <span class={['tag', 'missable', miss.kind === 'closes' && miss.soon && 'soon']}>
+      <span class={['tag', 'missable', miss.kind === 'this-mission' && 'urgent']}>
         <Icon name={isTimed(step) ? 'clock' : 'warning'} />{isTimed(step) ? 'Timed' : 'Missable'}
       </span>
     {/if}

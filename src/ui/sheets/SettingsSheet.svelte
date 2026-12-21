@@ -21,7 +21,7 @@
 
   const stepsDone = $derived(countDone(progressDocument.value, STEPS));
   const storyDone = $derived(countDone(progressDocument.value, STORY_STEPS));
-  const homeScreenGuideLabel = canAddToHomeScreen() ? 'Add to Home Screen' : 'How to add to Home Screen';
+  const homeScreenGuideLabel = canAddToHomeScreen() ? 'Add to Home Screen' : 'Home Screen guide';
   const trophiesEarned = $derived(TROPHIES.filter((trophy) => progressDocument.value.trophies[trophy.id]).length);
 </script>
 

@@ -12,9 +12,8 @@
   import {lazyData, loadCollectibles} from '../../app/lazyData.svelte.ts';
   import {currentStoryStep, preferencesDocument, progressDocument} from '../../app/progress.svelte.ts';
   import {popIn, popOut} from '../../kit/transitions.ts';
-  import {toast} from '../../kit/toasts.svelte.ts';
   import Screen from '../../kit/ui/Screen.svelte';
-  import {STEPS, STEP_BY_ID, chapterOfGroup, pointOf, stepById, stepsOfChapter, type Step} from '../../model/guide.ts';
+  import {STEPS, chapterOfGroup, pointOf, stepById, stepsOfChapter, type Step} from '../../model/guide.ts';
   import {toPosterPixels, type Camera} from '../../model/map.ts';
   import {wayAheadOf} from '../../model/wayAhead.ts';
   import {
@@ -193,18 +192,17 @@
   }
 
   function focusStep(stepId: string) {
+    // selected first: the filters may hide its pin, and a selected step always shows
+    selectedKey = 'step:' + stepId;
     const mark = routeMarks.find((each) => each.id === stepId);
-    if (!mark) {
-      toast('No map pin for ' + (STEP_BY_ID.get(stepId)?.t.replace(/:.*$/, '') ?? 'that step'));
-      return void posterMap!.flyTo(chapterCamera());
-    }
+    if (!mark) throw new Error('focusStep: no place on the map for ' + stepId);
     select(mark);
     void flyToMark(mark, stepMapWidths(stepById(stepId)));
   }
   async function focusCollectible(collectibleId: string) {
     const data = await loadCollectibles();
     const item = data.COLLECTIBLES.find((each) => each.id === collectibleId);
-    if (!item) return void toast('That collectible has no map pin');
+    if (!item) throw new Error('focusCollectible: unknown collectible ' + collectibleId);
     const sets = preferencesDocument.value.mapCollectibleSets;
     if (!sets.includes(item.set)) sets.push(item.set);
     const [mark] = collectibleMarks([item], progressDocument.value.found, [], item.id);

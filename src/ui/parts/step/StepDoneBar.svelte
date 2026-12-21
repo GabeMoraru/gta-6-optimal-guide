@@ -1,12 +1,11 @@
 <!-- The step screen's one main action, pinned in the thumb zone. On the step that is up next it reads "Done | No. 004
      LAB FEES": one tap stamps this ticket DONE and hands over to the next one (its title flies up into the next screen's
      title). On any other step it marks done and stays; on a done step it shows the stamp and marks it not done again.
-     The toast's Undo also steps back to this screen. On a point of no return with missables still open it is no tap:
+     Back returns here, where the same button takes the mark off again. On a point of no return with missables still open it is no tap:
      the thumb tears the stub off (TearStrip), then the same stamp and hand-over follow. -->
 <script lang="ts">
   import {tick} from 'svelte';
   import {fade} from 'svelte/transition';
-  import {navigator} from '../../../app/navigation.svelte.ts';
   import {currentStoryStep, progressDocument, setStepDone} from '../../../app/progress.svelte.ts';
   import {shortTitle, type Step} from '../../../model/guide.ts';
   import {nextUp, nextUpAfterDone, openMissablesBefore} from '../../../model/story.ts';
@@ -31,19 +30,13 @@
   // a second tap while the stamp is still landing must not take the mark straight off again
   let stampLanding = false;
 
-  /** back to this step when the toast's Undo takes the mark off, if the player is still on the step it handed to */
-  function returnFrom(handedTo: Step) {
-    const route = navigator.current;
-    if (route.screen === 'step' && route.stepId === handedTo.id) navigator.pop();
-  }
-
   async function onDoneTapped() {
     if (stampLanding) return;
     if (done) return void setStepDone(step, false);
     stampLanding = true;
     const handedTo = handOffStep;
     handingOverTo = handedTo;
-    const celebrating = setStepDone(step, true, {onUndo: handedTo ? () => returnFrom(handedTo) : undefined});
+    const celebrating = setStepDone(step, true);
     await tick();
     await stampLands(doneButton!.querySelector('.doneLabel')!, doneButton!, -6);
     stampLanding = false;
@@ -104,10 +97,6 @@
   }
   .doneBar > :global(*) {
     grid-area: 1 / 1;
-  }
-  /* a toast (Story moves on · Undo) rises above the bar instead of covering the stamp; 56px is the button's height */
-  :global(html:has(.doneBar) .toast:not(#_)) {
-    bottom: calc(var(--bottom-clear) + var(--tab-bar-height) + var(--keyboard-inset, 0px) + 56px + var(--space-4));
   }
   .doneButton {
     position: relative;

@@ -19,6 +19,8 @@ export const IPHONES = {
   pro: {width: 402, height: 874, safeTop: 62, safeBottom: 34},
   proMax: {width: 440, height: 956, safeTop: 62, safeBottom: 34},
 };
+/** a desktop browser window: the app shows as a centered phone-width column (kit/styles/kit.css --app-column-width) */
+export const DESKTOP = {width: 1280, height: 800, safeTop: 0, safeBottom: 0, desktop: true};
 /** the phone a test uses when the size is not the point */
 export const PHONE = IPHONES.pro;
 
@@ -50,8 +52,13 @@ export const appUrl = async () => {
   return (await ownServer).url;
 };
 
-/** Chromium with WebGL in software (CI runners have no GPU), so 3D scenes run in every test. */
-export const launch = () => chromium.launch({args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']});
+/** Chromium with WebGL in software (CI runners have no GPU), so 3D scenes run. `webgl: false` turns WebGL off: each
+    Stage shows its fallback and pages stop queueing for the one software GPU, several times lighter on a CI runner,
+    for suites that never look at a 3D scene. */
+export const launch = ({webgl = true} = {}) =>
+  chromium.launch({
+    args: webgl ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : ['--disable-gpu', '--disable-webgl'],
+  });
 
 /** A page sized like `phone` (IPHONES), with touch and the given reduced-motion preference. */
 export async function newPhonePage(browser, {phone = PHONE, reducedMotion = 'no-preference', userAgent} = {}) {

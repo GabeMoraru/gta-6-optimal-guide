@@ -26,7 +26,8 @@
   import {stampLands} from './stampLands.ts';
   import {openStepFromTitle, takeKeepGoingName} from './transitionNames.ts';
 
-  let {step}: {step: Step} = $props();
+  let {step, onstamped}: {step: Step; /** the ticket just torn off, marked done */ onstamped: (step: Step) => void} =
+    $props();
   const chapter = $derived(chapterOfGroup(step.g));
   const groupName = $derived(groupNameBeside(step.group, chapter.title, shortTitle(step)));
   const firstStop = $derived(toBullets(step.where).items[0] ?? areaNameOf(step) ?? '');
@@ -45,6 +46,12 @@
 
   const currentTicket = () => stack.querySelector<HTMLElement>('.upNext:not([inert])');
 
+  // a ticket brought back by Undo while it was tearing off is the same element, still stamped: clean it
+  $effect(() => {
+    void step.id;
+    for (const stamp of currentTicket()?.querySelector('.stamp')?.getAnimations() ?? []) stamp.cancel();
+  });
+
   /** the stamp slams down, the ticket takes the hit and, as it settles, tears off for the next one (about 0.5 s) */
   async function stampDone() {
     if (stamping) return void queuedStamps++;
@@ -53,7 +60,9 @@
     const ticket = currentTicket()!;
     await stampLands(ticket.querySelector('.stamp')!, ticket, -12);
     arrival = undefined;
-    setStepDone(step, true);
+    const stamped = step;
+    setStepDone(stamped, true);
+    onstamped(stamped);
     stamping = false;
     if (queuedStamps === 0) return;
     queuedStamps--;
@@ -81,11 +90,10 @@
   };
 
   /** exit: the ticket tears off upward along its perforation, out of the stack's flow (the next one takes its place
-      at once, so what follows slides by the difference in height only); under reduced motion it goes at once */
-  const tearAway = (node: Element): TransitionConfig => {
+      at once, so what follows slides by the difference in height only: .upNext[inert]); under reduced motion it goes
+      at once */
+  const tearAway = (_ticket: Element): TransitionConfig => {
     if (reducedMotion.matches) return {duration: 0};
-    // out of the flow, and over the next ticket: it rises underneath while this one is torn away
-    Object.assign((node as HTMLElement).style, {position: 'absolute', inset: '0 0 auto', zIndex: '2'});
     return {
       duration: DURATION.base,
       easing: (t) => t * t,
@@ -165,6 +173,13 @@
   }
   .upNext {
     grid-area: 1 / 1;
+  }
+  /* torn off (Svelte makes a leaving element inert): out of the flow, over the next ticket rising underneath. Not an
+     inline style: an Undo during the tear brings this same element back, and it must take its place again */
+  .upNext:global([inert]) {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
   }
   /* a rubber stamp in lime ink: double rule, a little worn */
   .stamp {

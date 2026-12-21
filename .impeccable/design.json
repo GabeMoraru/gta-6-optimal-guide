@@ -451,7 +451,7 @@
       {
         "name": "shadow-floating",
         "value": "0 1px 0 rgb(255 255 255 / 0.08) inset, 0 18px 40px -10px rgb(0 0 0 / 0.8)",
-        "purpose": "Toasts and floating cards."
+        "purpose": "Floating cards."
       }
     ],
     "motion": [

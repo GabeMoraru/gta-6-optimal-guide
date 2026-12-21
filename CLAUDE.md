@@ -28,14 +28,14 @@ Mac folder guide one level up (../index.html and its data scripts), which stays 
   `foilScratch.ts`); guide text always renders through `Rich.svelte`.
 - Base tests adapted to this app: `test/stage.js` (the celebration's scene), `test/build.js` (offline Checklists, a
   chapter screen across a deploy), `test/motion.js` (edge swipe on a chapter). Re-adapt them after `npm run sync-base`.
-- Kit and test fixes made here that belong in the base repo (send them upstream, or `npm run sync-base` undoes them):
-  `ToastHost.svelte` transitions are `|global` (a first toast never animated); `Sheet.svelte` grabber and head are
+- Feedback is said where it happened, never in a toast. A mark is taken back where it was made: Undo under the next
+  ticket (`RouteTab.svelte` `stamped`), or the same check tapped again; `setStepDone` then also moves "I'm here" back
+  (`storyMoves`). A restored backup is undone in Settings (`BackupGroup.svelte`). Test: `takeBack.js`.
+- Kit and test files changed here (caught up with the base at the commit in `.base-version` by a three-way merge; a
+  plain `npm run sync-base` overwrites these, so merge by hand): `Sheet.svelte` grabber and head are
   `flex: none` (a tall body squashed them); `crawl.js` `settle()` waits one rendered frame before trusting quiet; `Screen.svelte` `.largeTitle` is `text-wrap: balance` (a long title left one word alone); `Sheet.svelte`
   `holdFocusWhileOpen` (a modal sheet focuses its title, makes the page behind inert, returns focus to its opener);
-  `storage.ts` asks `navigator.storage.persist()` once on the first save (saves could be evicted);
-  `HomeScreenGuide.svelte` `aim()` returns when `screen` is gone (a timer after closing threw on `isConnected`);
-  `ToastHost.svelte` names the toast `toast` and drops its old picture, so a screen change no longer slides it along
-  (an outgoing toast gives the name up); `kit.css` cross fade (`data-navigation='fade'`) keeps the old screen opaque
+  `kit.css` cross fade (`data-navigation='fade'`) keeps the old screen opaque
   and fades only the new one in, in `--duration-fast` (fading both dimmed the screen mid-way; a longer fade left the
   old screen reading through); `index.html` drops `maximum-scale` (pinch zoom on, WCAG 1.4.4; fields are 16px or more,
   so iOS never zooms into one by itself); `conventions.js` fails a raw font size (px, pt, rem) or radius outside

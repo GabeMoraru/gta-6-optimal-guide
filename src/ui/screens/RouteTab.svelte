@@ -1,11 +1,13 @@
-<!-- The Route tab, the app's first screen: welcome back, the next ticket, the missables before the next point of no
+<!-- The Route tab, the app's first screen: welcome back, the next ticket (and under it the one just stamped, with
+     Undo), the missables before the next point of no
      return, a session planner, and the chapter stubs. -->
 <script lang="ts">
-  import {previousSessionAt, progressDocument} from '../../app/progress.svelte.ts';
+  import {isStepDone, previousSessionAt, progressDocument, setStepDone} from '../../app/progress.svelte.ts';
   import {pulse, rise} from '../../kit/transitions.ts';
   import Screen from '../../kit/ui/Screen.svelte';
-  import {shortTitle} from '../../model/guide.ts';
+  import {shortTitle, type Step} from '../../model/guide.ts';
   import {lastFinishedStep, nextPointOfNoReturn, nextUp, urgentMissables} from '../../model/story.ts';
+  import {maskSpoilers} from '../../model/text.ts';
   import ChapterStubs from '../parts/ChapterStubs.svelte';
   import Icon from '../parts/Icon.svelte';
   import UpNextTicket from '../parts/UpNextTicket.svelte';
@@ -13,6 +15,8 @@
   import {openMissables, openPlanner, openSearch, openSettings} from '../sheets/index.ts';
 
   const next = $derived(nextUp(progressDocument.value));
+  // the ticket last stamped here: a slip of the thumb is taken back right where it happened
+  let stamped = $state<Step | null>(null);
   const ponr = $derived(nextPointOfNoReturn(progressDocument.value));
   const urgent = $derived(urgentMissables(progressDocument.value));
   const urgentSummary = $derived(
@@ -51,12 +55,24 @@
     {/if}
 
     {#if next}
-      <UpNextTicket step={next} />
+      <UpNextTicket step={next} onstamped={(step) => (stamped = step)} />
     {:else}
       <article class="ticket finished">
         <h2>Route complete</h2>
         <p>Every step is done. Leonida is yours.</p>
       </article>
+    {/if}
+
+    {#if stamped && isStepDone(stamped.id)}
+      {const step = $derived(stamped)}
+      <div class="stamped" role="status" in:rise out:rise>
+        {#key step.id}
+          <span class="stampedTitle" in:rise={{y: 6}}>
+            <strong>{maskSpoilers(shortTitle(step), step.id)}</strong> done
+          </span>
+        {/key}
+        <button class="linkButton" id="undoStamp" onclick={() => setStepDone(step, false)}>Undo</button>
+      </div>
     {/if}
 
     {#if ponr && urgent.length}
@@ -91,6 +107,28 @@
   }
   .welcome strong {
     color: var(--color-text);
+  }
+  .stamped {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0 var(--space-4) var(--space-3);
+    font: var(--font-callout);
+    color: var(--color-text-muted);
+  }
+  .stampedTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stamped strong {
+    color: var(--color-text);
+  }
+  .stamped .linkButton {
+    flex: none;
+    min-width: var(--tap-min);
   }
   .finished {
     margin-bottom: var(--space-3);
